@@ -120,6 +120,8 @@ public sealed class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(HasStatus));
     }
 
+    public Task ApplyRecommendedNowAsync() => ApplyRecommendedAsync();
+
     private async Task ApplyRecommendedAsync()
     {
         var queue = RecommendedItems().ToList();

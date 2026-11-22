@@ -1,0 +1,12 @@
+SYSTEM|ControlSet001\Services\wuauserv|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\UsoSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WaaSMedicSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WinDefend|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WdNisSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\Sense|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\SecurityHealthService|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\SysMain|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WSearch|Start|REG_DWORD|4
+SOFTWARE|Policies\Microsoft\Windows\WindowsUpdate\AU|NoAutoUpdate|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows Defender|DisableAntiSpyware|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows Defender\Real-Time Protection|DisableRealtimeMonitoring|REG_DWORD|1

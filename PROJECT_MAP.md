@@ -9,6 +9,7 @@ slahManager/
 ├── .gitignore
 ├── dist/                      published single file executable (generated)
 ├── release/                   build attached to GitHub releases (generated)
+├── windows/                   slahOS: Windows image build analysis and scripts
 └── src/SlahManager/
     ├── SlahManager.csproj
     ├── App.xaml / App.xaml.cs
@@ -179,3 +180,20 @@ Stored per user under `%LOCALAPPDATA%\slahManager`, or under the folder named by
 4. Toggling an item runs `TweakEngine`: capture snapshots, save backup, apply operations, roll back on failure.
 5. `GameBoostService` scans for games. When one appears it holds the timer, raises priority and applies the power
    profile, and when it closes it releases everything and deletes the journal.
+
+## windows (slahOS)
+
+Scripts that build a debloated Windows 11 image from the official ISO and a multiboot Ventoy USB. Run from an elevated PowerShell. Working files go to `D:\slahOS`.
+
+| Path | Purpose |
+| --- | --- |
+| `ANALYSIS.md` | Options compared, decisions, measurement plan. |
+| `README.md` | Run order. |
+| `Get-Iso.ps1` | Downloads the official Windows 11 Pro ISO through Fido. |
+| `Export-Drivers.ps1` | Exports this PC's third-party drivers, skipping VPN adapters. |
+| `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, applies offline registry settings, adds drivers and slahManager, writes the answer file, packs the ISO with Microsoft's oscdimg. |
+| `New-TestVm.ps1` | Creates a Hyper-V generation 2 VM with TPM and Secure Boot to test an ISO. |
+| `New-SlahUsb.ps1` | Installs Ventoy on a USB drive and copies the ISOs with menu names. |
+| `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
+| `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
+| `unattend/slahos.xml` | Answer file: Russian setup, local account, slahManager first run. |

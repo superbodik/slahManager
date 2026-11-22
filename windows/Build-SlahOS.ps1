@@ -1,0 +1,230 @@
+param(
+    [ValidateSet('Gaming', 'Core')]
+    [string]$Variant = 'Gaming',
+    [string]$IsoPath = 'D:\slahOS\iso\Win11_ru-RU_x64.iso',
+    [string]$WorkRoot = 'D:\slahOS\work',
+    [string]$OutputRoot = 'D:\slahOS\out',
+    [string]$DriversPath = 'D:\slahOS\drivers',
+    [string]$AppPath = (Join-Path $PSScriptRoot '..\release\SlahManager.exe'),
+    [switch]$BypassRequirements
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+
+$identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not $identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'Run this script from an elevated PowerShell (Run as administrator).'
+}
+
+foreach ($required in @($IsoPath, $AppPath)) {
+    if (-not (Test-Path $required)) { throw "Not found: $required" }
+}
+
+$root = Join-Path $WorkRoot $Variant
+$media = Join-Path $root 'media'
+$mount = Join-Path $root 'mount'
+$wim = Join-Path $root 'install.wim'
+$tools = Join-Path (Split-Path $WorkRoot) 'tools'
+$output = Join-Path $OutputRoot "slahOS-$Variant.iso"
+$hivePrefix = 'HKLM\slah_'
+$started = Get-Date
+
+New-Item -ItemType Directory -Force $root, $OutputRoot, $tools | Out-Null
+Start-Transcript -Path (Join-Path $root 'build.log') -Force | Out-Null
+
+function Write-Step([string]$text) {
+    Write-Host ''
+    Write-Host ("[{0:mm\:ss}] {1}" -f ((Get-Date) - $started), $text) -ForegroundColor Magenta
+}
+
+function Invoke-Native([string]$file, [string[]]$arguments, [int[]]$okCodes = @(0)) {
+    & $file @arguments | Out-Host
+    if ($okCodes -notcontains $LASTEXITCODE) { throw "$file exited with code $LASTEXITCODE" }
+}
+
+function Mount-Hives {
+    Invoke-Native reg.exe @('load', "${hivePrefix}SOFTWARE", "$mount\Windows\System32\config\SOFTWARE")
+    Invoke-Native reg.exe @('load', "${hivePrefix}SYSTEM", "$mount\Windows\System32\config\SYSTEM")
+    Invoke-Native reg.exe @('load', "${hivePrefix}DEFAULT", "$mount\Users\Default\NTUSER.DAT")
+}
+
+function Dismount-Hives {
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+    foreach ($hive in 'SOFTWARE', 'SYSTEM', 'DEFAULT') {
+        for ($attempt = 1; $attempt -le 5; $attempt++) {
+            & reg.exe unload "$hivePrefix$hive" 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 2
+        }
+    }
+}
+
+function Set-HiveValues([string]$listFile) {
+    foreach ($line in Get-Content $listFile | Where-Object { $_.Trim() }) {
+        $hive, $path, $name, $type, $data = $line.Split('|')
+        Invoke-Native reg.exe @('add', "$hivePrefix$hive\$path", '/v', $name, '/t', $type, '/d', $data, '/f')
+    }
+}
+
+function Remove-ProtectedItem([string]$path) {
+    if (-not (Test-Path $path)) { return }
+    & takeown.exe /f $path /r /d y 2>&1 | Out-Null
+    & icacls.exe $path /grant '*S-1-5-32-544:F' /t /c 2>&1 | Out-Null
+    Remove-Item $path -Recurse -Force
+}
+
+function Clear-Mount {
+    if (Get-WindowsImage -Mounted | Where-Object { $_.Path -eq $mount }) {
+        Dismount-WindowsImage -Path $mount -Discard | Out-Null
+    }
+}
+
+try {
+    Write-Step "Preparing workspace for slahOS $Variant"
+    Dismount-Hives
+    Clear-Mount
+    foreach ($folder in $media, $mount) {
+        if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+        New-Item -ItemType Directory -Force $folder | Out-Null
+    }
+    if (Test-Path $wim) { Remove-Item $wim -Force }
+
+    Write-Step 'Copying installation media from the official ISO'
+    $image = Mount-DiskImage -ImagePath (Resolve-Path $IsoPath) -PassThru
+    try {
+        $letter = ($image | Get-Volume).DriveLetter
+        Invoke-Native robocopy.exe @("${letter}:\", $media, '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/R:1', '/W:1') @(0, 1, 2, 3)
+    }
+    finally {
+        Dismount-DiskImage -ImagePath (Resolve-Path $IsoPath) | Out-Null
+    }
+    Get-ChildItem $media -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
+
+    Write-Step 'Extracting the Windows 11 Pro image'
+    $source = @('install.wim', 'install.esd') | ForEach-Object { Join-Path $media "sources\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $source) { throw 'No install.wim or install.esd in the ISO.' }
+    $pro = Get-WindowsImage -ImagePath $source |
+        ForEach-Object { Get-WindowsImage -ImagePath $source -Index $_.ImageIndex } |
+        Where-Object { $_.EditionId -eq 'Professional' } |
+        Select-Object -First 1
+    if (-not $pro) { throw 'Windows 11 Pro edition not found in the ISO.' }
+    Write-Host "  $($pro.ImageName), build $($pro.Version), index $($pro.ImageIndex)"
+    Export-WindowsImage -SourceImagePath $source -SourceIndex $pro.ImageIndex -DestinationImagePath $wim -CompressionType Max | Out-Null
+    Remove-Item $source -Force
+
+    Write-Step 'Mounting the image'
+    Mount-WindowsImage -ImagePath $wim -Index 1 -Path $mount | Out-Null
+
+    Write-Step 'Removing preinstalled apps'
+    $prefixes = Get-Content (Join-Path $PSScriptRoot "lists\apps-$($Variant.ToLowerInvariant()).txt") | Where-Object { $_.Trim() }
+    $packages = Get-AppxProvisionedPackage -Path $mount
+    foreach ($package in $packages) {
+        if ($prefixes | Where-Object { $package.DisplayName -like "$_*" }) {
+            Write-Host "  - $($package.DisplayName)"
+            Remove-AppxProvisionedPackage -Path $mount -PackageName $package.PackageName | Out-Null
+        }
+    }
+
+    Write-Step 'Removing OneDrive setup'
+    Remove-ProtectedItem "$mount\Windows\System32\OneDriveSetup.exe"
+
+    Write-Step 'Removing telemetry scheduled tasks'
+    $tasks = "$mount\Windows\System32\Tasks\Microsoft\Windows"
+    foreach ($task in 'Application Experience\Microsoft Compatibility Appraiser', 'Application Experience\ProgramDataUpdater', 'Customer Experience Improvement Program', 'Windows Error Reporting\QueueReporting') {
+        Remove-ProtectedItem (Join-Path $tasks $task)
+    }
+
+    Write-Step 'Applying offline registry settings'
+    Mount-Hives
+    try {
+        Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-common.txt')
+        if ($Variant -eq 'Core') { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-core.txt') }
+        & reg.exe delete "${hivePrefix}DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run" /v OneDriveSetup /f 2>$null | Out-Null
+        if ($BypassRequirements) {
+            foreach ($check in 'BypassTPMCheck', 'BypassSecureBootCheck', 'BypassRAMCheck', 'BypassCPUCheck', 'BypassStorageCheck') {
+                Invoke-Native reg.exe @('add', "${hivePrefix}SYSTEM\Setup\LabConfig", '/v', $check, '/t', 'REG_DWORD', '/d', '1', '/f')
+            }
+        }
+    }
+    finally {
+        Dismount-Hives
+    }
+
+    if (Test-Path $DriversPath) {
+        Write-Step 'Adding drivers exported from this PC'
+        Add-WindowsDriver -Path $mount -Driver $DriversPath -Recurse | Out-Null
+    }
+    else {
+        Write-Host "  drivers folder not found, skipped: $DriversPath" -ForegroundColor Yellow
+    }
+
+    Write-Step 'Adding slahManager'
+    $appFolder = "$mount\Program Files\slahManager"
+    New-Item -ItemType Directory -Force $appFolder | Out-Null
+    Copy-Item $AppPath (Join-Path $appFolder 'SlahManager.exe') -Force
+
+    if ($Variant -eq 'Core') {
+        Write-Step 'Core: removing the recovery environment'
+        Remove-ProtectedItem "$mount\Windows\System32\Recovery\Winre.wim"
+        Write-Step 'Core: resetting the component store'
+        Invoke-Native dism.exe @("/Image:$mount", '/Cleanup-Image', '/StartComponentCleanup', '/ResetBase')
+    }
+    else {
+        Write-Step 'Cleaning the component store'
+        Invoke-Native dism.exe @("/Image:$mount", '/Cleanup-Image', '/StartComponentCleanup')
+    }
+
+    Write-Step 'Saving the image'
+    Dismount-WindowsImage -Path $mount -Save | Out-Null
+    Export-WindowsImage -SourceImagePath $wim -SourceIndex 1 -DestinationImagePath "$media\sources\install.wim" -CompressionType Max | Out-Null
+    Remove-Item $wim -Force
+
+    if ($BypassRequirements) {
+        Write-Step 'Allowing setup on unsupported hardware'
+        $bootMount = Join-Path $root 'boot'
+        New-Item -ItemType Directory -Force $bootMount | Out-Null
+        Mount-WindowsImage -ImagePath "$media\sources\boot.wim" -Index 2 -Path $bootMount | Out-Null
+        Invoke-Native reg.exe @('load', "${hivePrefix}BOOTSYSTEM", "$bootMount\Windows\System32\config\SYSTEM")
+        foreach ($check in 'BypassTPMCheck', 'BypassSecureBootCheck', 'BypassRAMCheck', 'BypassCPUCheck', 'BypassStorageCheck') {
+            Invoke-Native reg.exe @('add', "${hivePrefix}BOOTSYSTEM\Setup\LabConfig", '/v', $check, '/t', 'REG_DWORD', '/d', '1', '/f')
+        }
+        [GC]::Collect()
+        & reg.exe unload "${hivePrefix}BOOTSYSTEM" | Out-Null
+        Dismount-WindowsImage -Path $bootMount -Save | Out-Null
+    }
+
+    Write-Step 'Adding the answer file'
+    Copy-Item (Join-Path $PSScriptRoot 'unattend\slahos.xml') "$media\autounattend.xml" -Force
+
+    Write-Step 'Building the ISO'
+    $oscdimg = Join-Path $tools 'oscdimg.exe'
+    if (-not (Test-Path $oscdimg)) {
+        Invoke-WebRequest -UseBasicParsing 'https://msdl.microsoft.com/download/symbols/oscdimg.exe/3D44737265000/oscdimg.exe' -OutFile $oscdimg
+    }
+    $signature = Get-AuthenticodeSignature $oscdimg
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Microsoft') {
+        Remove-Item $oscdimg -Force
+        throw 'oscdimg.exe is not signed by Microsoft, aborting.'
+    }
+    $boot = "2#p0,e,b$media\boot\etfsboot.com#pEF,e,b$media\efi\microsoft\boot\efisys.bin"
+    Invoke-Native $oscdimg @('-m', '-o', '-u2', '-udfver102', "-lSLAHOS_$($Variant.ToUpperInvariant())", "-bootdata:$boot", $media, $output)
+
+    Write-Step 'Done'
+    $size = [math]::Round((Get-Item $output).Length / 1GB, 2)
+    $hash = (Get-FileHash $output -Algorithm SHA256).Hash
+    Write-Host "  $output"
+    Write-Host "  $size GB, SHA-256 $hash"
+    Write-Host ("  took {0:hh\:mm\:ss}" -f ((Get-Date) - $started))
+}
+catch {
+    Write-Host ''
+    Write-Host "FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    Dismount-Hives
+    Clear-Mount
+    throw
+}
+finally {
+    Stop-Transcript | Out-Null
+}

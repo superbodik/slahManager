@@ -31,7 +31,7 @@ public partial class App : Application
         _services = AppServices.Create();
         _services.Settings.ApplyLanguage();
 
-        var window = new MainWindow { DataContext = new MainViewModel(_services) };
+        var window = new MainWindow { DataContext = new MainViewModel(_services, e.Args.Contains(StartupService.FirstRunArgument, StringComparer.OrdinalIgnoreCase)) };
         _tray = new TrayController(window, _services.Settings);
         _instance.ListenForSignal(() => Dispatcher.BeginInvoke(() => _tray.Restore()));
         _services.Boost.Start();

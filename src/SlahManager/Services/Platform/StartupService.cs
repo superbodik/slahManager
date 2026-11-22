@@ -8,6 +8,8 @@ public sealed class StartupService
 {
     public const string TrayArgument = "--tray";
 
+    public const string FirstRunArgument = "--first-run";
+
     private const string TaskName = "slahManager";
 
     public Task<bool> IsEnabledAsync() => Task.Run(() =>

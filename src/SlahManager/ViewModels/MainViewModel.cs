@@ -14,12 +14,14 @@ public sealed class MainViewModel : LocalizedObject
     private const int MaxParallelChecks = 4;
 
     private readonly AppServices _services;
+    private readonly bool _firstRun;
     private PageViewModel? _currentPage;
     private bool _isLoading = true;
 
-    public MainViewModel(AppServices services)
+    public MainViewModel(AppServices services, bool firstRun = false)
     {
         _services = services;
+        _firstRun = firstRun;
         RestartElevatedCommand = new RelayCommand(ElevationService.RestartElevated);
     }
 
@@ -113,6 +115,31 @@ public sealed class MainViewModel : LocalizedObject
             dashboard.LoadActivationAsync(),
             settingsPage.LoadStartupAsync(),
             RefreshAsync(items));
+
+        if (_firstRun)
+        {
+            await RunFirstSetupAsync(dashboard, settingsPage);
+        }
+    }
+
+    private async Task RunFirstSetupAsync(DashboardViewModel dashboard, SettingsViewModel settingsPage)
+    {
+        Infrastructure.Logger.Info("First run setup started");
+        await dashboard.ApplyRecommendedNowAsync();
+
+        _services.Settings.GameBoostEnabled = true;
+        _services.Settings.BoostTimerResolution = true;
+        _services.Settings.BoostProcessPriority = true;
+        _services.Settings.BoostCpuPower = true;
+        _services.Settings.BoostPauseWifiScan = true;
+
+        var startup = await _services.Startup.SetEnabledAsync(true);
+        if (startup.Success)
+        {
+            await settingsPage.LoadStartupAsync();
+        }
+
+        Infrastructure.Logger.Info($"First run setup finished, startup task: {startup.Success}");
     }
 
     private static async Task RefreshAsync(IEnumerable<TweakItemViewModel> items)
