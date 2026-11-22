@@ -194,6 +194,7 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, applies offline registry settings, adds drivers and slahManager, writes the answer file, packs the ISO with Microsoft's oscdimg. |
 | `New-TestVm.ps1` | Creates a Hyper-V generation 2 VM with TPM and Secure Boot to test an ISO. |
 | `New-SlahUsb.ps1` | Installs Ventoy on a USB drive and copies the ISOs with menu names. |
+| `Read-AcerFirmware.ps1` | Read-only dump of the Acer BIOS configuration and NitroSense WMI interfaces, for building the BIOS tab. |
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
 | `unattend/slahos.xml` | Answer file: Russian setup, local account, slahManager first run. |
