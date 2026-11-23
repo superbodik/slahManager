@@ -43,6 +43,12 @@ function Invoke-Native([string]$file, [string[]]$arguments, [int[]]$okCodes = @(
     if ($okCodes -notcontains $LASTEXITCODE) { throw "$file exited with code $LASTEXITCODE" }
 }
 
+function Invoke-Quiet([string]$file, [string[]]$arguments) {
+    $ErrorActionPreference = 'Continue'
+    & $file @arguments 2>&1 | Out-Null
+    return $LASTEXITCODE
+}
+
 function Mount-Hives {
     Invoke-Native reg.exe @('load', "${hivePrefix}SOFTWARE", "$mount\Windows\System32\config\SOFTWARE")
     Invoke-Native reg.exe @('load', "${hivePrefix}SYSTEM", "$mount\Windows\System32\config\SYSTEM")
@@ -53,9 +59,15 @@ function Dismount-Hives {
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
     foreach ($hive in 'SOFTWARE', 'SYSTEM', 'DEFAULT') {
+        $keyPath = "$hivePrefix$hive"
+        $psPath  = "Registry::$keyPath"
+        if (-not (Test-Path -LiteralPath $psPath)) { continue }
+
         for ($attempt = 1; $attempt -le 5; $attempt++) {
-            & reg.exe unload "$hivePrefix$hive" 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { break }
+            $code = Invoke-Quiet reg.exe @('unload', $keyPath)
+            if ($code -eq 0 -or -not (Test-Path -LiteralPath $psPath)) { break }
+            [GC]::Collect()
+            [GC]::WaitForPendingFinalizers()
             Start-Sleep -Seconds 2
         }
     }
@@ -70,8 +82,8 @@ function Set-HiveValues([string]$listFile) {
 
 function Remove-ProtectedItem([string]$path) {
     if (-not (Test-Path $path)) { return }
-    & takeown.exe /f $path /r /d y 2>&1 | Out-Null
-    & icacls.exe $path /grant '*S-1-5-32-544:F' /t /c 2>&1 | Out-Null
+    Invoke-Quiet takeown.exe @('/f', $path, '/r', '/d', 'y') | Out-Null
+    Invoke-Quiet icacls.exe @($path, '/grant', '*S-1-5-32-544:F', '/t', '/c') | Out-Null
     Remove-Item $path -Recurse -Force
 }
 
@@ -141,7 +153,7 @@ try {
     try {
         Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-common.txt')
         if ($Variant -eq 'Core') { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-core.txt') }
-        & reg.exe delete "${hivePrefix}DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run" /v OneDriveSetup /f 2>$null | Out-Null
+        Invoke-Quiet reg.exe @('delete', "${hivePrefix}DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run", '/v', 'OneDriveSetup', '/f') | Out-Null
         if ($BypassRequirements) {
             foreach ($check in 'BypassTPMCheck', 'BypassSecureBootCheck', 'BypassRAMCheck', 'BypassCPUCheck', 'BypassStorageCheck') {
                 Invoke-Native reg.exe @('add', "${hivePrefix}SYSTEM\Setup\LabConfig", '/v', $check, '/t', 'REG_DWORD', '/d', '1', '/f')
@@ -191,7 +203,7 @@ try {
             Invoke-Native reg.exe @('add', "${hivePrefix}BOOTSYSTEM\Setup\LabConfig", '/v', $check, '/t', 'REG_DWORD', '/d', '1', '/f')
         }
         [GC]::Collect()
-        & reg.exe unload "${hivePrefix}BOOTSYSTEM" | Out-Null
+        Invoke-Quiet reg.exe @('unload', "${hivePrefix}BOOTSYSTEM") | Out-Null
         Dismount-WindowsImage -Path $bootMount -Save | Out-Null
     }
 
@@ -219,11 +231,12 @@ try {
     Write-Host ("  took {0:hh\:mm\:ss}" -f ((Get-Date) - $started))
 }
 catch {
+    $errMsg = $_.Exception.Message
     Write-Host ''
-    Write-Host "FAILED: $($_.Exception.Message)" -ForegroundColor Red
-    Dismount-Hives
-    Clear-Mount
-    throw
+    Write-Host "FAILED: $errMsg" -ForegroundColor Red
+    try { Dismount-Hives } catch {}
+    try { Clear-Mount } catch {}
+    throw $errMsg
 }
 finally {
     Stop-Transcript | Out-Null
