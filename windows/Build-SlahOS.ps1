@@ -33,13 +33,17 @@ $started = Get-Date
 New-Item -ItemType Directory -Force $root, $OutputRoot, $tools | Out-Null
 Start-Transcript -Path (Join-Path $root 'build.log') -Force | Out-Null
 
-if (-not ('SlahPrivilege' -as [type])) {
+if (-not ('SlahNative' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
-public static class SlahPrivilege
+public static class SlahNative
 {
+    private const int BackupRestore = 0x4;
+    private const int Dword = 4;
+    private static readonly UIntPtr LocalMachine = new UIntPtr(0x80000002u);
+
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct TokenPrivileges
     {
@@ -63,7 +67,16 @@ public static class SlahPrivilege
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(IntPtr handle);
 
-    public static bool Enable(string name)
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int RegCreateKeyEx(UIntPtr key, string subKey, int reserved, string className, int options, int access, IntPtr security, out UIntPtr result, out int disposition);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int RegSetValueEx(UIntPtr key, string name, int reserved, int type, ref int data, int size);
+
+    [DllImport("advapi32.dll")]
+    private static extern int RegCloseKey(UIntPtr key);
+
+    public static bool EnablePrivilege(string name)
     {
         IntPtr token;
         if (!OpenProcessToken(GetCurrentProcess(), 0x28, out token)) return false;
@@ -76,6 +89,22 @@ public static class SlahPrivilege
         finally
         {
             CloseHandle(token);
+        }
+    }
+
+    public static int SetDwordWithRestorePrivilege(string subKey, string name, int value)
+    {
+        UIntPtr key;
+        int disposition;
+        int status = RegCreateKeyEx(LocalMachine, subKey, 0, null, BackupRestore, 0xF003F, IntPtr.Zero, out key, out disposition);
+        if (status != 0) return status;
+        try
+        {
+            return RegSetValueEx(key, name, 0, Dword, ref value, 4);
+        }
+        finally
+        {
+            RegCloseKey(key);
         }
     }
 }
@@ -122,57 +151,23 @@ function Dismount-Hives {
     }
 }
 
-function Grant-KeyAccess([string]$keyPath) {
-    foreach ($privilege in 'SeTakeOwnershipPrivilege', 'SeRestorePrivilege', 'SeBackupPrivilege') {
-        [SlahPrivilege]::Enable($privilege) | Out-Null
+function Set-ProtectedDword([string]$keyPath, [string]$name, [string]$data) {
+    foreach ($privilege in 'SeRestorePrivilege', 'SeBackupPrivilege', 'SeTakeOwnershipPrivilege') {
+        [SlahNative]::EnablePrivilege($privilege) | Out-Null
     }
-
     $relative = $keyPath -replace '^HKLM\\', ''
-    $parts = $relative.Split('\')
-    $existing = $null
-    for ($length = $parts.Count; $length -ge 1; $length--) {
-        $candidate = $parts[0..($length - 1)] -join '\'
-        if (Test-Path -LiteralPath "Registry::HKEY_LOCAL_MACHINE\$candidate") { $existing = $candidate; break }
-    }
-    if (-not $existing) { return }
-
-    $admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
-    $machine = [Microsoft.Win32.Registry]::LocalMachine
-    $check = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree
-
-    $key = $machine.OpenSubKey($existing, $check, [Security.AccessControl.RegistryRights]::TakeOwnership)
-    try {
-        $acl = $key.GetAccessControl([Security.AccessControl.AccessControlSections]::None)
-        $acl.SetOwner($admins)
-        $key.SetAccessControl($acl)
-    }
-    finally {
-        $key.Close()
-    }
-
-    $key = $machine.OpenSubKey($existing, $check, [Security.AccessControl.RegistryRights]::ChangePermissions)
-    try {
-        $acl = $key.GetAccessControl()
-        $rule = New-Object Security.AccessControl.RegistryAccessRule($admins, 'FullControl', 'ContainerInherit', 'None', 'Allow')
-        $acl.AddAccessRule($rule)
-        $key.SetAccessControl($acl)
-    }
-    finally {
-        $key.Close()
-    }
-
-    Write-Host "  took ownership of $existing" -ForegroundColor DarkGray
+    $status = [SlahNative]::SetDwordWithRestorePrivilege($relative, $name, [int]$data)
+    if ($status -ne 0) { throw "Protected write failed for $keyPath\$name (Win32 error $status)" }
+    Write-Host "  wrote protected value $relative\$name" -ForegroundColor DarkGray
 }
 
 function Set-HiveValues([string]$listFile) {
     foreach ($line in Get-Content $listFile | Where-Object { $_.Trim() }) {
         $hive, $path, $name, $type, $data = $line.Split('|')
         $key = "$hivePrefix$hive\$path"
-        $arguments = @('add', $key, '/v', $name, '/t', $type, '/d', $data, '/f')
-        if ((Invoke-Quiet reg.exe $arguments) -ne 0) {
-            Grant-KeyAccess $key
-            Invoke-Native reg.exe $arguments
-        }
+        if ((Invoke-Quiet reg.exe @('add', $key, '/v', $name, '/t', $type, '/d', $data, '/f')) -eq 0) { continue }
+        if ($type -ne 'REG_DWORD') { throw "reg.exe could not write $key\$name" }
+        Set-ProtectedDword $key $name $data
     }
 }
 
