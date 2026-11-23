@@ -31,3 +31,4 @@ MicrosoftCorporationII.MicrosoftFamily
 MicrosoftCorporationII.QuickAssist
 MicrosoftTeams
 MSTeams
+MicrosoftWindows.Client.WebExperience

@@ -42,3 +42,4 @@ Microsoft.XboxGameOverlay
 Microsoft.XboxGamingOverlay
 Microsoft.XboxSpeechToTextOverlay
 Microsoft.ZuneMusic
+MicrosoftWindows.Client.WebExperience

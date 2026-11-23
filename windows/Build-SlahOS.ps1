@@ -29,6 +29,7 @@ $tools = Join-Path (Split-Path $WorkRoot) 'tools'
 $output = Join-Path $OutputRoot "slahOS-$Variant.iso"
 $hivePrefix = 'HKLM\slah_'
 $started = Get-Date
+$script:skipped = New-Object System.Collections.Generic.List[string]
 
 New-Item -ItemType Directory -Force $root, $OutputRoot, $tools | Out-Null
 Start-Transcript -Path (Join-Path $root 'build.log') -Force | Out-Null
@@ -166,8 +167,14 @@ function Set-HiveValues([string]$listFile) {
         $hive, $path, $name, $type, $data = $line.Split('|')
         $key = "$hivePrefix$hive\$path"
         if ((Invoke-Quiet reg.exe @('add', $key, '/v', $name, '/t', $type, '/d', $data, '/f')) -eq 0) { continue }
-        if ($type -ne 'REG_DWORD') { throw "reg.exe could not write $key\$name" }
-        Set-ProtectedDword $key $name $data
+        try {
+            if ($type -ne 'REG_DWORD') { throw "reg.exe could not write $key\$name" }
+            Set-ProtectedDword $key $name $data
+        }
+        catch {
+            $script:skipped.Add("$hive\$path\$name")
+            Write-Host "  skipped, blocked by Windows: $hive\$path\$name" -ForegroundColor Yellow
+        }
     }
 }
 
@@ -320,6 +327,11 @@ try {
     Write-Host "  $output"
     Write-Host "  $size GB, SHA-256 $hash"
     Write-Host ("  took {0:hh\:mm\:ss}" -f ((Get-Date) - $started))
+    if ($script:skipped.Count -gt 0) {
+        Write-Host ''
+        Write-Host "Settings Windows refused to write ($($script:skipped.Count)):" -ForegroundColor Yellow
+        $script:skipped | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+    }
 }
 catch {
     $errMsg = $_.Exception.Message
