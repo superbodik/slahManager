@@ -33,6 +33,55 @@ $started = Get-Date
 New-Item -ItemType Directory -Force $root, $OutputRoot, $tools | Out-Null
 Start-Transcript -Path (Join-Path $root 'build.log') -Force | Out-Null
 
+if (-not ('SlahPrivilege' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class SlahPrivilege
+{
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct TokenPrivileges
+    {
+        public int Count;
+        public long Luid;
+        public int Attributes;
+    }
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool LookupPrivilegeValue(string system, string name, out long luid);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TokenPrivileges state, int length, IntPtr previous, IntPtr returned);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    public static bool Enable(string name)
+    {
+        IntPtr token;
+        if (!OpenProcessToken(GetCurrentProcess(), 0x28, out token)) return false;
+        try
+        {
+            var state = new TokenPrivileges { Count = 1, Attributes = 2 };
+            if (!LookupPrivilegeValue(null, name, out state.Luid)) return false;
+            return AdjustTokenPrivileges(token, false, ref state, 0, IntPtr.Zero, IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;
+        }
+        finally
+        {
+            CloseHandle(token);
+        }
+    }
+}
+'@
+}
+
 function Write-Step([string]$text) {
     Write-Host ''
     Write-Host ("[{0:mm\:ss}] {1}" -f ((Get-Date) - $started), $text) -ForegroundColor Magenta
@@ -73,10 +122,57 @@ function Dismount-Hives {
     }
 }
 
+function Grant-KeyAccess([string]$keyPath) {
+    foreach ($privilege in 'SeTakeOwnershipPrivilege', 'SeRestorePrivilege', 'SeBackupPrivilege') {
+        [SlahPrivilege]::Enable($privilege) | Out-Null
+    }
+
+    $relative = $keyPath -replace '^HKLM\\', ''
+    $parts = $relative.Split('\')
+    $existing = $null
+    for ($length = $parts.Count; $length -ge 1; $length--) {
+        $candidate = $parts[0..($length - 1)] -join '\'
+        if (Test-Path -LiteralPath "Registry::HKEY_LOCAL_MACHINE\$candidate") { $existing = $candidate; break }
+    }
+    if (-not $existing) { return }
+
+    $admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
+    $machine = [Microsoft.Win32.Registry]::LocalMachine
+    $check = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree
+
+    $key = $machine.OpenSubKey($existing, $check, [Security.AccessControl.RegistryRights]::TakeOwnership)
+    try {
+        $acl = $key.GetAccessControl([Security.AccessControl.AccessControlSections]::None)
+        $acl.SetOwner($admins)
+        $key.SetAccessControl($acl)
+    }
+    finally {
+        $key.Close()
+    }
+
+    $key = $machine.OpenSubKey($existing, $check, [Security.AccessControl.RegistryRights]::ChangePermissions)
+    try {
+        $acl = $key.GetAccessControl()
+        $rule = New-Object Security.AccessControl.RegistryAccessRule($admins, 'FullControl', 'ContainerInherit', 'None', 'Allow')
+        $acl.AddAccessRule($rule)
+        $key.SetAccessControl($acl)
+    }
+    finally {
+        $key.Close()
+    }
+
+    Write-Host "  took ownership of $existing" -ForegroundColor DarkGray
+}
+
 function Set-HiveValues([string]$listFile) {
     foreach ($line in Get-Content $listFile | Where-Object { $_.Trim() }) {
         $hive, $path, $name, $type, $data = $line.Split('|')
-        Invoke-Native reg.exe @('add', "$hivePrefix$hive\$path", '/v', $name, '/t', $type, '/d', $data, '/f')
+        $key = "$hivePrefix$hive\$path"
+        $arguments = @('add', $key, '/v', $name, '/t', $type, '/d', $data, '/f')
+        if ((Invoke-Quiet reg.exe $arguments) -ne 0) {
+            Grant-KeyAccess $key
+            Invoke-Native reg.exe $arguments
+        }
     }
 }
 
