@@ -185,6 +185,17 @@ function Remove-ProtectedItem([string]$path) {
     Remove-Item $path -Recurse -Force
 }
 
+function Test-FileFree([string]$path) {
+    try {
+        $stream = [IO.File]::Open($path, 'Open', 'ReadWrite', 'None')
+        $stream.Dispose()
+        return $true
+    }
+    catch {
+        return $false
+    }
+}
+
 function Get-Oscdimg {
     $adk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe'
     if (Test-Path $adk) {
@@ -337,6 +348,10 @@ try {
 
     Write-Step 'Building the ISO'
     $oscdimg = Get-Oscdimg
+    if ((Test-Path $output) -and -not (Test-FileFree $output)) {
+        $output = Join-Path $OutputRoot ("slahOS-{0}-{1:yyyyMMdd-HHmm}.iso" -f $Variant, (Get-Date))
+        Write-Host "  previous ISO is in use (mounted or attached to a VM), writing $output" -ForegroundColor Yellow
+    }
     $boot = "2#p0,e,b$media\boot\etfsboot.com#pEF,e,b$media\efi\microsoft\boot\efisys.bin"
     Invoke-Native $oscdimg @('-m', '-o', '-u2', '-udfver102', "-lSLAHOS_$($Variant.ToUpperInvariant())", "-bootdata:$boot", $media, $output)
 
