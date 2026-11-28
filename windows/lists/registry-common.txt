@@ -39,3 +39,17 @@ DEFAULT|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowCopilotB
 DEFAULT|Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarDa|REG_DWORD|0
 DEFAULT|System\GameConfigStore|GameDVR_Enabled|REG_DWORD|0
 DEFAULT|Software\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\AppPrivacy|LetAppsRunInBackground|REG_DWORD|2
+SOFTWARE|Policies\Microsoft\Edge|StartupBoostEnabled|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Edge|BackgroundModeEnabled|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\WindowsAI|AllowRecallEnablement|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\WindowsAI|DisableClickToDo|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows\Windows Error Reporting|Disabled|REG_DWORD|1
+SOFTWARE|Microsoft\Windows\Windows Error Reporting|Disabled|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows Defender\Scan|AvgCPULoadFactor|REG_DWORD|20
+SOFTWARE|Policies\Microsoft\Windows Defender\Exclusions|Exclusions_Paths|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows Defender\Exclusions\Paths|C:\Program Files (x86)\Steam\steamapps\common|REG_SZ|0
+SOFTWARE|Policies\Microsoft\Windows Defender\Exclusions\Paths|C:\Program Files\Epic Games|REG_SZ|0
+SYSTEM|ControlSet001\Control\Power|HibernateEnabled|REG_DWORD|0
+SYSTEM|ControlSet001\Control\Power|HibernateEnabledDefault|REG_DWORD|0
+SYSTEM|ControlSet001\Control\Session Manager\Power|HiberbootEnabled|REG_DWORD|0

@@ -271,8 +271,24 @@ try {
 
     Write-Step 'Removing telemetry scheduled tasks'
     $tasks = "$mount\Windows\System32\Tasks\Microsoft\Windows"
-    foreach ($task in 'Application Experience\Microsoft Compatibility Appraiser', 'Application Experience\ProgramDataUpdater', 'Customer Experience Improvement Program', 'Windows Error Reporting\QueueReporting') {
-        Remove-ProtectedItem (Join-Path $tasks $task)
+    foreach ($task in Get-Content (Join-Path $PSScriptRoot 'lists\tasks-common.txt') | Where-Object { $_.Trim() }) {
+        Remove-ProtectedItem (Join-Path $tasks $task.Trim())
+    }
+
+    Write-Step 'Removing legacy components'
+    $capabilities = Get-Content (Join-Path $PSScriptRoot 'lists\capabilities-common.txt') | Where-Object { $_.Trim() }
+    foreach ($capability in Get-WindowsCapability -Path $mount | Where-Object State -eq 'Installed') {
+        if ($capabilities | Where-Object { $capability.Name -like "$($_.Trim())*" }) {
+            Write-Host "  - $($capability.Name)"
+            try { Remove-WindowsCapability -Path $mount -Name $capability.Name | Out-Null }
+            catch { Write-Host "  could not remove $($capability.Name): $($_.Exception.Message)" -ForegroundColor Yellow }
+        }
+    }
+    $features = Get-Content (Join-Path $PSScriptRoot 'lists\features-common.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() }
+    foreach ($feature in Get-WindowsOptionalFeature -Path $mount | Where-Object { $_.State -eq 'Enabled' -and $features -contains $_.FeatureName }) {
+        Write-Host "  - $($feature.FeatureName)"
+        try { Disable-WindowsOptionalFeature -Path $mount -FeatureName $feature.FeatureName -Remove -NoRestart | Out-Null }
+        catch { Write-Host "  could not disable $($feature.FeatureName): $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 
     Write-Step 'Applying offline registry settings'

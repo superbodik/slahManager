@@ -1,0 +1,4 @@
+Recall
+MicrosoftWindowsPowerShellV2Root
+MicrosoftWindowsPowerShellV2
+WorkFolders-Client

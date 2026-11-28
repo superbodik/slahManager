@@ -1,0 +1,11 @@
+Application Experience\Microsoft Compatibility Appraiser
+Application Experience\ProgramDataUpdater
+Application Experience\MareBackup
+Application Experience\PcaPatchDbTask
+Autochk\Proxy
+Customer Experience Improvement Program
+DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector
+Feedback\Siuf\DmClient
+Feedback\Siuf\DmClientOnScenarioDownload
+PI\Sqm-Tasks
+Windows Error Reporting\QueueReporting

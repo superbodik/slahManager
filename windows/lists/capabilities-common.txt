@@ -1,0 +1,7 @@
+Browser.InternetExplorer~
+Media.WindowsMediaPlayer~
+MathRecognizer~
+Microsoft.Windows.PowerShell.ISE~
+Microsoft.Windows.WordPad~
+App.StepsRecorder~
+Print.Fax.Scan~
