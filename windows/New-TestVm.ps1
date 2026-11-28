@@ -3,7 +3,8 @@ param(
     [string]$IsoPath,
     [string]$Name = 'slahOS-test',
     [string]$Root = 'D:\slahOS\vm',
-    [int]$MemoryGB = 6,
+    [int]$MemoryGB = 4,
+    [int]$MaximumMemoryGB = 6,
     [int]$Processors = 4,
     [int]$DiskGB = 64,
     [switch]$Replace
@@ -34,13 +35,21 @@ if (Test-Path $vhd) { Remove-Item $vhd -Force }
 
 New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -NewVHDPath $vhd -NewVHDSizeBytes ($DiskGB * 1GB) -SwitchName 'Default Switch' | Out-Null
 Set-VMProcessor -VMName $Name -Count $Processors
-Set-VMMemory -VMName $Name -DynamicMemoryEnabled $false
+Set-VMMemory -VMName $Name -DynamicMemoryEnabled $true -StartupBytes ($MemoryGB * 1GB) -MinimumBytes 2GB -MaximumBytes ([math]::Max($MemoryGB, $MaximumMemoryGB) * 1GB)
 Set-VM -Name $Name -AutomaticCheckpointsEnabled $false
 Set-VMKeyProtector -VMName $Name -NewLocalKeyProtector
 Enable-VMTPM -VMName $Name
 Set-VMFirmware -VMName $Name -EnableSecureBoot On -SecureBootTemplate MicrosoftWindows
 $dvd = Add-VMDvdDrive -VMName $Name -Path (Resolve-Path $IsoPath) -Passthru
 Set-VMFirmware -VMName $Name -FirstBootDevice $dvd
+
+$freeGB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
+if ($freeGB -lt $MemoryGB + 0.5) {
+    Write-Host ("VM '{0}' is created but not started: it needs {1} GB of free RAM, only {2:N1} GB is free now." -f $Name, $MemoryGB, $freeGB) -ForegroundColor Yellow
+    Write-Host 'Close heavy apps (browser, Discord, Telegram, Steam, Spotify, editors) and run:'
+    Write-Host "  Start-VM -Name $Name; vmconnect.exe localhost $Name"
+    exit 1
+}
 
 Start-VM -Name $Name
 Start-Process vmconnect.exe -ArgumentList 'localhost', $Name
