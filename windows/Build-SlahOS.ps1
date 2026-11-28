@@ -185,6 +185,24 @@ function Remove-ProtectedItem([string]$path) {
     Remove-Item $path -Recurse -Force
 }
 
+function Get-Oscdimg {
+    $adk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe'
+    if (Test-Path $adk) {
+        $signature = Get-AuthenticodeSignature $adk
+        if ($signature.Status -eq 'Valid' -and $signature.SignerCertificate.Subject -match 'Microsoft') { return $adk }
+    }
+    $pinned = 'F5129F313ED7EB46F2677CF522E64264A225F226307ED0DDB52BB14C46E7CFDD'
+    $local = Join-Path $tools 'oscdimg.exe'
+    if (-not (Test-Path $local)) {
+        Invoke-WebRequest -UseBasicParsing 'https://msdl.microsoft.com/download/symbols/oscdimg.exe/3D44737265000/oscdimg.exe' -OutFile $local
+    }
+    if ((Get-FileHash $local -Algorithm SHA256).Hash -ne $pinned) {
+        Remove-Item $local -Force
+        throw 'oscdimg.exe does not match the known Microsoft build, aborting.'
+    }
+    return $local
+}
+
 function Clear-Mount {
     if (Get-WindowsImage -Mounted | Where-Object { $_.Path -eq $mount }) {
         Dismount-WindowsImage -Path $mount -Discard | Out-Null
@@ -309,15 +327,7 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'unattend\slahos.xml') "$media\autounattend.xml" -Force
 
     Write-Step 'Building the ISO'
-    $oscdimg = Join-Path $tools 'oscdimg.exe'
-    if (-not (Test-Path $oscdimg)) {
-        Invoke-WebRequest -UseBasicParsing 'https://msdl.microsoft.com/download/symbols/oscdimg.exe/3D44737265000/oscdimg.exe' -OutFile $oscdimg
-    }
-    $signature = Get-AuthenticodeSignature $oscdimg
-    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Microsoft') {
-        Remove-Item $oscdimg -Force
-        throw 'oscdimg.exe is not signed by Microsoft, aborting.'
-    }
+    $oscdimg = Get-Oscdimg
     $boot = "2#p0,e,b$media\boot\etfsboot.com#pEF,e,b$media\efi\microsoft\boot\efisys.bin"
     Invoke-Native $oscdimg @('-m', '-o', '-u2', '-udfver102', "-lSLAHOS_$($Variant.ToUpperInvariant())", "-bootdata:$boot", $media, $output)
 
