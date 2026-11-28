@@ -292,6 +292,15 @@ try {
     $appFolder = "$mount\Program Files\slahManager"
     New-Item -ItemType Directory -Force $appFolder | Out-Null
     Copy-Item $AppPath (Join-Path $appFolder 'SlahManager.exe') -Force
+    $shell = New-Object -ComObject WScript.Shell
+    foreach ($folder in "$mount\Users\Public\Desktop", "$mount\ProgramData\Microsoft\Windows\Start Menu\Programs") {
+        New-Item -ItemType Directory -Force $folder | Out-Null
+        $link = $shell.CreateShortcut((Join-Path $folder 'slahManager.lnk'))
+        $link.TargetPath = 'C:\Program Files\slahManager\SlahManager.exe'
+        $link.WorkingDirectory = 'C:\Program Files\slahManager'
+        $link.IconLocation = 'C:\Program Files\slahManager\SlahManager.exe,0'
+        $link.Save()
+    }
 
     if ($Variant -eq 'Core') {
         Write-Step 'Core: removing the recovery environment'
