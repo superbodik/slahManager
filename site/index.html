@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>slahManager — Windows, настроенная под игры</title>
+  <meta name="description" content="Бесплатная программа для Windows 11: меньше задержка ввода, ровный пинг, буст на время игры и чистка системы. Каждое изменение с резервной копией.">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="slahManager — Windows, настроенная под игры">
+  <meta property="og:description" content="Меньше задержка ввода, ровный пинг, буст на время игры. Бесплатно, один exe.">
+  <meta property="og:image" content="https://slahmanager.pp.ua/assets/og.png">
+  <meta property="og:url" content="https://slahmanager.pp.ua/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://slahmanager.pp.ua/en/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="/">slahManager<span data-version>v0.3.0</span></a>
+    <nav class="nav">
+      <a href="#features">Возможности</a>
+      <a href="#how">Как работает</a>
+      <a href="#slahos">slahOS</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <div class="lang"><b>RU</b> / <a href="/en/">EN</a></div>
+    <a class="button primary small" data-download href="https://github.com/superbodik/slahManager/releases/latest">Скачать</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="label">Бесплатно · Windows 11 · Один exe</div>
+      <h1>Windows, настроенная под&nbsp;игры. <em>Без лишнего.</em></h1>
+      <p class="lead">slahManager смотрит, какое у тебя железо, и подбирает настройки: меньше задержка ввода, ровный пинг, никакого мусора в фоне. Пока идёт игра, включает буст, а после выхода возвращает всё как было.</p>
+      <div class="actions">
+        <a class="button primary" data-download href="https://github.com/superbodik/slahManager/releases/latest">Скачать для Windows</a>
+        <a class="button ghost" href="https://github.com/superbodik/slahManager">Исходный код</a>
+      </div>
+      <div class="meta">
+        <span class="label" data-version>v0.3.0</span>
+        <span class="label" data-size="{0} МБ">60 МБ</span>
+        <span class="label">Без установки</span>
+        <span class="label">Русский и English</span>
+      </div>
+      <div class="shot">
+        <img src="/assets/app-boost.png" width="1360" height="805" alt="Окно slahManager, раздел «Буст для игр»">
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>46</b><span>настроек Windows с проверкой состояния</span></div>
+        <div class="stat"><b>0,5 мс</b><span>разрешение таймера, пока идёт игра</span></div>
+        <div class="stat"><b>1 клик</b><span>исправить задержку ввода и пинг</span></div>
+        <div class="stat"><b>0 ₽</b><span>без подписок и рекламы, открытый код</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Что внутри</div>
+          <h2>Всё, что влияет на игру, в одном окне</h2>
+        </div>
+        <p>Каждая настройка показывает своё реальное состояние в системе, а не галочку из конфига. Включил — проверили, что Windows приняла. Выключил — вернули как было.</p>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <div class="num">01</div>
+          <div>
+            <h3>Буст для игр</h3>
+            <p>Видит, когда запускается игра. Поднимает таймер до 0,5 мс, ставит игре высокий приоритет, держит процессор на полной мощности и по желанию ставит на паузу фоновый поиск Wi-Fi. Закрыл игру — всё вернулось.</p>
+          </div>
+          <div class="label tag live">Пока идёт игра</div>
+        </div>
+        <div class="row">
+          <div class="num">02</div>
+          <div>
+            <h3>Задержка ввода</h3>
+            <p>Отключает ускорение указателя, сон USB и PCIe, парковку ядер. Включает аппаратное планирование GPU и оптимизации для игр в окне.</p>
+          </div>
+          <div class="label tag">Один раз</div>
+        </div>
+        <div class="row">
+          <div class="num">03</div>
+          <div>
+            <h3>Сеть и пинг</h3>
+            <p>Wi-Fi без энергосбережения, сетевые адаптеры без сна, Ethernet без пакетной задержки. Встроенный тест показывает, где скачет пинг: дома или в интернете.</p>
+          </div>
+          <div class="label tag">Один раз</div>
+        </div>
+        <div class="row">
+          <div class="num">04</div>
+          <div>
+            <h3>Цифровая яркость в CS2</h3>
+            <p>Пока открыт CS2, поднимает насыщенность цветов через драйвер NVIDIA или AMD. Картинка ярче, силуэты заметнее. После выхода экран прежний.</p>
+          </div>
+          <div class="label tag live">Пока идёт игра</div>
+        </div>
+        <div class="row">
+          <div class="num">05</div>
+          <div>
+            <h3>Чистка и приватность</h3>
+            <p>Телеметрия, реклама в «Пуске», виджеты, Recall, предустановленные приложения вроде Clipchamp и Teams. Убирается только то, что ты выбрал.</p>
+          </div>
+          <div class="label tag">Один раз</div>
+        </div>
+        <div class="row">
+          <div class="num">06</div>
+          <div>
+            <h3>Обновления с подписью</h3>
+            <p>Новые версии и патчи приходят прямо в программу. Каждый файл подписан, и неподписанное программа просто не установит.</p>
+          </div>
+          <div class="label tag">Автоматически</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Как работает</div>
+          <h2>Сначала смотрит, потом меняет</h2>
+        </div>
+        <p>Никаких «универсальных» сборок реестра из интернета. Только то, что подходит именно твоему ПК.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="label">01</div>
+          <h3>Сканирует железо</h3>
+          <p>Процессор, видеокарта, тип диска, ноутбук или ПК, версия Windows.</p>
+        </div>
+        <div class="step">
+          <div class="label">02</div>
+          <h3>Подбирает профиль</h3>
+          <p>Игровой ПК или ноутбук, либо машина для повседневных задач. Настройки, которые не подходят железу, видны, но отключены.</p>
+        </div>
+        <div class="step">
+          <div class="label">03</div>
+          <h3>Сохраняет копию</h3>
+          <p>Перед первым изменением создаёт точку восстановления, а перед каждым — свою резервную копию.</p>
+        </div>
+        <div class="step">
+          <div class="label">04</div>
+          <h3>Ждёт игру</h3>
+          <p>Сидит в трее и включает буст сам, когда стартует игра.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="slahos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">slahOS</div>
+          <h2>Своя Windows 11 для игр</h2>
+        </div>
+        <p>Сборка из официального образа Microsoft, без лишнего с первой минуты. slahManager уже внутри.</p>
+      </div>
+
+      <div class="split">
+        <div>
+          <ul class="list">
+            <li><b>Без мусора.</b> Нет OneDrive, виджетов, Copilot, Teams, рекламы и телеметрии.</li>
+            <li><b>Без лишних экранов.</b> Никаких вопросов про аккаунт Microsoft и конфиденциальность. Вместо них наше короткое приветствие.</li>
+            <li><b>Драйверы на месте.</b> Сборка подхватывает драйверы твоего ПК.</li>
+            <li><b>Флешка на всё.</b> Одна загрузочная флешка: slahOS Gaming, slahOS Core и чистая Windows на выбор.</li>
+          </ul>
+          <div class="note">Готовые образы мы не раздаём: лицензия Microsoft это запрещает, а чужим сборкам нельзя доверять. slahOS собирается скриптами на твоём ПК из официального ISO, и ты видишь каждый шаг.</div>
+        </div>
+        <div class="shot">
+          <img src="/assets/app-welcome.png" width="860" height="580" alt="Приветствие slahOS при первом входе">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Вопросы</div>
+          <h2>Коротко о важном</h2>
+        </div>
+        <p>Не нашёл ответ — спроси в Telegram-канале.</p>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Меня не забанят в игре?</summary>
+          <p>Нет. slahManager не лезет в игры и их память. Он меняет только настройки Windows: питание, таймер, приоритет процесса, сеть. Это то же самое, что можно сделать руками в панели управления.</p>
+        </details>
+        <details>
+          <summary>Что если что-то сломается?</summary>
+          <p>Любую настройку можно выключить, и программа вернёт сохранённое значение. В «Настройках» есть кнопка, которая откатывает всё сразу. Плюс точка восстановления Windows перед первым изменением. Исключение — удалённые встроенные приложения: их возвращают через Microsoft Store, и такие пункты помечены.</p>
+        </details>
+        <details>
+          <summary>Почему Windows ругается при запуске?</summary>
+          <p>У программы пока нет платного сертификата подписи кода, поэтому SmartScreen показывает предупреждение. Нажми «Подробнее» → «Выполнить в любом случае». Исходный код открыт на GitHub, его можно проверить.</p>
+        </details>
+        <details>
+          <summary>Зачем права администратора?</summary>
+          <p>Настройки питания, служб и реестра системы можно менять только от администратора. Без прав программа покажет состояние, но изменить ничего не сможет.</p>
+        </details>
+        <details>
+          <summary>Активирует ли программа Windows?</summary>
+          <p>Нет. slahManager только показывает статус активации. Обходить лицензию мы не будем.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <h2>Поставь и забудь. Он включится сам, когда начнётся игра.</h2>
+      <p>Бесплатно, без установки, Windows 11.</p>
+      <div class="actions">
+        <a class="button primary" data-download href="https://github.com/superbodik/slahManager/releases/latest">Скачать slahManager</a>
+        <a class="button ghost" href="https://t.me/pc_boost_R2">Telegram-канал</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="label">slahManager · <span data-version>v0.3.0</span></span>
+    <nav>
+      <a href="https://t.me/pc_boost_R2">Telegram</a>
+      <a href="https://discord.gg/KJYVUw7mhs">Discord</a>
+      <a href="https://github.com/superbodik/slahManager">GitHub</a>
+      <a href="/en/">English</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

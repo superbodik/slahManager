@@ -11,6 +11,7 @@ slahManager/
 ├── release/                   build attached to GitHub releases (generated)
 ├── windows/                   slahOS: Windows image build analysis and scripts
 ├── updates/                   update patches and the signing key generator
+├── site/                      slahmanager.pp.ua static website
 ├── tools/UpdatePublisher/     signs the update manifest and uploads it to the server
 └── src/SlahManager/
     ├── SlahManager.csproj
@@ -221,3 +222,16 @@ Signed updates served from `https://slahmanager.pp.ua/updates/`.
 | `updates/New-SigningKey.ps1` | Creates the ECDSA P-256 signing key once, outside the repository, and prints the public key for `UpdateSource`. |
 | `updates/patches/*.json` | Patches: tweak definitions with ids starting with `patch.`, category `updates` and optional translations. |
 | `tools/UpdatePublisher/` | Console tool: builds the manifest from the release exe and the patches, signs it, uploads the exe, manifest and signature over SSH. `dotnet run --project tools/UpdatePublisher -- --ssh-key <key> --notes-ru "..." --notes-en "..."`. |
+
+## site
+
+Static website served by nginx at `https://slahmanager.pp.ua` from `/var/www/slahmanager`.
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Russian page. |
+| `en/index.html` | English page. |
+| `assets/style.css` | All styles. Same palette as the app. |
+| `assets/site.js` | Reads `/updates/manifest.json` to show the current version and size and to point download buttons at the latest exe. Falls back to GitHub releases. |
+| `assets/*.png` | Real app screenshots (no machine name, no administrator notice) and the link preview image. |
+| `Publish-Site.ps1` | Uploads the site over SSH and swaps it in place without touching `/updates`. |

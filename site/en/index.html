@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>slahManager — Windows tuned for games</title>
+  <meta name="description" content="A free Windows 11 tool: lower input lag, a steady ping, a boost while you play and a cleaner system. Every change is backed up.">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="slahManager — Windows tuned for games">
+  <meta property="og:description" content="Lower input lag, a steady ping, a boost while you play. Free, a single exe.">
+  <meta property="og:image" content="https://slahmanager.pp.ua/assets/og.png">
+  <meta property="og:url" content="https://slahmanager.pp.ua/en/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="ru" href="https://slahmanager.pp.ua/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="/en/">slahManager<span data-version>v0.3.0</span></a>
+    <nav class="nav">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#slahos">slahOS</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lang"><a href="/">RU</a> / <b>EN</b></div>
+    <a class="button primary small" data-download href="https://github.com/superbodik/slahManager/releases/latest">Download</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="label">Free · Windows 11 · Single exe</div>
+      <h1>Windows, tuned for&nbsp;games. <em>Nothing extra.</em></h1>
+      <p class="lead">slahManager looks at your hardware and picks the settings: lower input lag, a steady ping, no junk running in the background. While a game runs it turns on a boost, and when you quit it puts everything back.</p>
+      <div class="actions">
+        <a class="button primary" data-download href="https://github.com/superbodik/slahManager/releases/latest">Download for Windows</a>
+        <a class="button ghost" href="https://github.com/superbodik/slahManager">Source code</a>
+      </div>
+      <div class="meta">
+        <span class="label" data-version>v0.3.0</span>
+        <span class="label" data-size="{0} MB">60 MB</span>
+        <span class="label">No installer</span>
+        <span class="label">English and Russian</span>
+      </div>
+      <div class="shot">
+        <img src="/assets/app-boost.png" width="1360" height="805" alt="slahManager window, Game Boost page">
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>46</b><span>Windows settings with live state checks</span></div>
+        <div class="stat"><b>0.5 ms</b><span>timer resolution while you play</span></div>
+        <div class="stat"><b>1 click</b><span>to fix input lag and ping</span></div>
+        <div class="stat"><b>$0</b><span>no subscriptions, no ads, open source</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Inside</div>
+          <h2>Everything that affects your game, in one window</h2>
+        </div>
+        <p>Each setting shows its real state in the system, not a checkbox from a config file. Turn it on and the app checks that Windows accepted it. Turn it off and the old value comes back.</p>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <div class="num">01</div>
+          <div>
+            <h3>Game Boost</h3>
+            <p>Notices when a game starts. Raises the timer to 0.5 ms, gives the game high priority, keeps the CPU at full power and can pause background Wi-Fi scanning. Quit the game and everything returns.</p>
+          </div>
+          <div class="label tag live">While you play</div>
+        </div>
+        <div class="row">
+          <div class="num">02</div>
+          <div>
+            <h3>Input lag</h3>
+            <p>Turns off pointer acceleration, USB and PCIe sleep and core parking. Turns on hardware GPU scheduling and optimizations for windowed games.</p>
+          </div>
+          <div class="label tag">Once</div>
+        </div>
+        <div class="row">
+          <div class="num">03</div>
+          <div>
+            <h3>Network and ping</h3>
+            <p>Wi-Fi without power saving, network adapters that never sleep, Ethernet without packet batching. A built-in test shows where your ping jumps: at home or out on the internet.</p>
+          </div>
+          <div class="label tag">Once</div>
+        </div>
+        <div class="row">
+          <div class="num">04</div>
+          <div>
+            <h3>Digital vibrance in CS2</h3>
+            <p>While CS2 is open, colour saturation goes up through the NVIDIA or AMD driver. A brighter picture, easier to spot silhouettes. Your screen returns to normal after.</p>
+          </div>
+          <div class="label tag live">While you play</div>
+        </div>
+        <div class="row">
+          <div class="num">05</div>
+          <div>
+            <h3>Cleanup and privacy</h3>
+            <p>Telemetry, ads in Start, widgets, Recall and preinstalled apps such as Clipchamp and Teams. Only what you pick is removed.</p>
+          </div>
+          <div class="label tag">Once</div>
+        </div>
+        <div class="row">
+          <div class="num">06</div>
+          <div>
+            <h3>Signed updates</h3>
+            <p>New versions and patches arrive inside the app. Every file is signed, and the app refuses anything that is not.</p>
+          </div>
+          <div class="label tag">Automatic</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">How it works</div>
+          <h2>It looks first, then it changes</h2>
+        </div>
+        <p>No one-size-fits-all registry packs from the internet. Only what suits your PC.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="label">01</div>
+          <h3>Scans the hardware</h3>
+          <p>CPU, graphics card, drive type, laptop or desktop, Windows version.</p>
+        </div>
+        <div class="step">
+          <div class="label">02</div>
+          <h3>Picks a profile</h3>
+          <p>Gaming desktop or laptop, or an everyday machine. Settings that do not fit your hardware are shown but disabled.</p>
+        </div>
+        <div class="step">
+          <div class="label">03</div>
+          <h3>Saves a backup</h3>
+          <p>Creates a restore point before the first change, and its own backup before every change.</p>
+        </div>
+        <div class="step">
+          <div class="label">04</div>
+          <h3>Waits for a game</h3>
+          <p>Sits in the tray and turns the boost on by itself when a game starts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="slahos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">slahOS</div>
+          <h2>Our own Windows 11 for games</h2>
+        </div>
+        <p>Built from the official Microsoft image, clean from the first minute. slahManager is already inside.</p>
+      </div>
+
+      <div class="split">
+        <div>
+          <ul class="list">
+            <li><b>No junk.</b> No OneDrive, widgets, Copilot, Teams, ads or telemetry.</li>
+            <li><b>No extra screens.</b> No questions about a Microsoft account or privacy. A short welcome of our own instead.</li>
+            <li><b>Drivers included.</b> The build picks up the drivers of your PC.</li>
+            <li><b>One USB for everything.</b> A single boot drive with slahOS Gaming, slahOS Core and clean Windows to choose from.</li>
+          </ul>
+          <div class="note">We do not hand out ready images: Microsoft's license forbids it, and you should not trust someone else's build anyway. slahOS is built by scripts on your own PC from the official ISO, and you can see every step.</div>
+        </div>
+        <div class="shot">
+          <img src="/assets/app-welcome.png" width="860" height="580" alt="slahOS welcome on first sign-in">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">FAQ</div>
+          <h2>The short version</h2>
+        </div>
+        <p>Did not find your answer? Ask in the Telegram channel.</p>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Can I get banned in a game?</summary>
+          <p>No. slahManager does not touch games or their memory. It only changes Windows settings: power, timer, process priority, network. The same things you could change by hand in the control panel.</p>
+        </details>
+        <details>
+          <summary>What if something breaks?</summary>
+          <p>Turn any setting off and the app restores the saved value. Settings has a button that reverts everything at once, and there is a Windows restore point from before the first change. The exception is removed built-in apps: they come back through the Microsoft Store, and those items are marked.</p>
+        </details>
+        <details>
+          <summary>Why does Windows warn me when I start it?</summary>
+          <p>The app does not have a paid code signing certificate yet, so SmartScreen shows a warning. Click More info, then Run anyway. The source code is open on GitHub.</p>
+        </details>
+        <details>
+          <summary>Why does it need administrator rights?</summary>
+          <p>Power, service and system registry settings can only be changed as administrator. Without it the app shows the state but cannot change anything.</p>
+        </details>
+        <details>
+          <summary>Does it activate Windows?</summary>
+          <p>No. slahManager only shows the activation status. We do not bypass licensing.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <h2>Set it up once. It turns on by itself when the game starts.</h2>
+      <p>Free, no installer, Windows 11.</p>
+      <div class="actions">
+        <a class="button primary" data-download href="https://github.com/superbodik/slahManager/releases/latest">Download slahManager</a>
+        <a class="button ghost" href="https://t.me/pc_boost_R2">Telegram channel</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span class="label">slahManager · <span data-version>v0.3.0</span></span>
+    <nav>
+      <a href="https://t.me/pc_boost_R2">Telegram</a>
+      <a href="https://discord.gg/KJYVUw7mhs">Discord</a>
+      <a href="https://github.com/superbodik/slahManager">GitHub</a>
+      <a href="/">Русский</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
