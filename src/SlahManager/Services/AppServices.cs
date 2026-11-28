@@ -1,3 +1,4 @@
+using System.Net.Http;
 using SlahManager.Services.Boost;
 using SlahManager.Services.Display;
 using SlahManager.Services.Hardware;
@@ -6,6 +7,7 @@ using SlahManager.Services.Platform;
 using SlahManager.Services.Settings;
 using SlahManager.Services.Tweaks;
 using SlahManager.Services.Tweaks.Executors;
+using SlahManager.Services.Updates;
 
 namespace SlahManager.Services;
 
@@ -43,8 +45,17 @@ public sealed class AppServices
 
     public required AccountService Accounts { get; init; }
 
+    public required UpdateClient Updates { get; init; }
+
+    public required AppUpdater Updater { get; init; }
+
+    public required AppLifetime Lifetime { get; init; }
+
     public static AppServices Create()
     {
+        var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"slahManager/{AppUpdater.CurrentVersion}");
+
         var executors = new OperationExecutorRegistry(
         [
             new RegistryExecutor(),
@@ -87,7 +98,10 @@ public sealed class AppServices
             Vibrance = vibrance,
             Dialogs = new DialogService(),
             Shell = new ShellService(),
-            Accounts = new AccountService()
+            Accounts = new AccountService(),
+            Updates = new UpdateClient(http),
+            Updater = new AppUpdater(http),
+            Lifetime = new AppLifetime()
         };
     }
 }

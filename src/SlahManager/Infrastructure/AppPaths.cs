@@ -13,6 +13,8 @@ public static class AppPaths
 
     public static string Logs { get; } = Path.Combine(DataRoot, "logs");
 
+    public static string Updates { get; } = Path.Combine(DataRoot, "updates");
+
     public static string Settings { get; } = Path.Combine(DataRoot, "settings.json");
 
     public static string BoostJournal { get; } = Path.Combine(DataRoot, "boost-journal.json");

@@ -99,6 +99,18 @@ public sealed class MainViewModel : LocalizedObject
             }
         }
 
+        var updatesPage = new UpdatesViewModel(
+            _services.Updates,
+            _services.Updater,
+            _services.Lifetime,
+            _services.Boost,
+            _services.Engine,
+            _services.Requirements,
+            _services.RestorePointGuard,
+            hardware);
+
+        Pages.Add(updatesPage);
+
         var settingsPage = new SettingsViewModel(
             _services.Settings,
             _services.Engine,
@@ -115,6 +127,7 @@ public sealed class MainViewModel : LocalizedObject
         await Task.WhenAll(
             dashboard.LoadActivationAsync(),
             settingsPage.LoadStartupAsync(),
+            updatesPage.InitializeAsync(),
             RefreshAsync(items));
 
         if (_firstRun is not null)

@@ -1,3 +1,4 @@
+using SlahManager.Localization;
 using SlahManager.Models.Tweaks;
 using SlahManager.Services.Platform;
 using SlahManager.Services.Tweaks;
@@ -36,9 +37,11 @@ public sealed class TweakItemViewModel : LocalizedObject
 
     public AsyncRelayCommand ToggleCommand { get; }
 
-    public string Name => Text.TryGet($"tweak.{Definition.Id}.name") ?? Definition.Name;
+    public string Name => Text.TryGet($"tweak.{Definition.Id}.name") ?? Translation?.Name ?? Definition.Name;
 
-    public string Description => Text.TryGet($"tweak.{Definition.Id}.description") ?? Definition.Description;
+    public string Description => Text.TryGet($"tweak.{Definition.Id}.description") ?? Translation?.Description ?? Definition.Description;
+
+    private TweakText? Translation => Definition.Translations.GetValueOrDefault(Text.Language.Code());
 
     public RiskLevel Risk => Definition.Risk;
 

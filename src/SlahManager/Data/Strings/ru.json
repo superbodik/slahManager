@@ -287,5 +287,21 @@
   "welcome.setup.boost.title": "Game Boost",
   "welcome.setup.boost.description": "Пока идёт игра: таймер 0.5 мс, высокий приоритет и полная мощность процессора. После выхода всё возвращается.",
   "welcome.setup.startup.title": "Запуск вместе с Windows",
-  "welcome.setup.startup.description": "slahManager ждёт в трее, и Game Boost работает без открытия окна."
+  "welcome.setup.startup.description": "slahManager ждёт в трее, и Game Boost работает без открытия окна.",
+  "nav.updates": "Обновления",
+  "updates.subtitle": "Новые версии slahManager и патчи для системы. Всё подписано, неподписанное не устанавливается.",
+  "updates.app.label": "ПРИЛОЖЕНИЕ",
+  "updates.check": "Проверить",
+  "updates.install": "Обновить",
+  "updates.lastChecked": "ПРОВЕРЕНО {0}",
+  "updates.state.idle": "Ещё не проверялось.",
+  "updates.state.checking": "Проверяю обновления...",
+  "updates.state.uptodate": "Установлена последняя версия.",
+  "updates.state.available": "Доступна версия {0}.",
+  "updates.state.downloading": "Загрузка... {0}%",
+  "updates.state.failed": "Сервер обновлений недоступен. Попробуй позже.",
+  "updates.state.untrusted": "Обновление отклонено: подпись не совпадает. Ничего не установлено.",
+  "updates.state.gamerunning": "Запущена игра. Обнови после выхода из неё.",
+  "updates.patches.label": "ПАТЧИ",
+  "updates.patches.empty": "Патчей пока нет. Они появятся здесь сразу после публикации."
 }

@@ -7,5 +7,6 @@ public enum TweakCategory
     Network,
     Performance,
     Privacy,
-    Debloat
+    Debloat,
+    Updates
 }

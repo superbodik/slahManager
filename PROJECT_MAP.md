@@ -10,6 +10,8 @@ slahManager/
 ├── dist/                      published single file executable (generated)
 ├── release/                   build attached to GitHub releases (generated)
 ├── windows/                   slahOS: Windows image build analysis and scripts
+├── updates/                   update patches and the signing key generator
+├── tools/UpdatePublisher/     signs the update manifest and uploads it to the server
 └── src/SlahManager/
     ├── SlahManager.csproj
     ├── App.xaml / App.xaml.cs
@@ -98,8 +100,9 @@ Data only.
 | `Boost/` | `BoostOptions`, `BoostState`, `GameProcess`, `PowerSettingTarget`, `BoostJournal`, `BoostJournalEntry`, `VibranceJournalEntry`. |
 | `Display/` | `DisplayVendor`, `VibranceTarget` (raw driver value and percent mapping). |
 | `Network/` | `ConnectionKind`, `PingStats`, `PingReport`. |
+| `Updates/` | `UpdateManifest` (schema, issue time, app release, patches), `AppRelease` (version, URL, SHA-256, size, notes), `UpdateCheckState`. |
 | `Welcome/` | `WelcomeStep` and `FirstRunPlan`: the welcome wizard steps and the choices it hands to the main window. |
-| `Tweaks/` | `TweakDefinition`, `TweakRequirements`, `TweakCategory`, `RiskLevel`, `Availability`, `TweakResult`, `CategoryDescriptor(s)`. |
+| `Tweaks/` | `TweakDefinition` (with optional per language `Translations` of `TweakText`), `TweakRequirements`, `TweakCategory`, `RiskLevel`, `Availability`, `TweakResult`, `CategoryDescriptor(s)`. |
 | `Tweaks/Operations/` | Polymorphic operations: `RegistryOperation`, `RegistryFlagOperation`, `ServiceOperation`, `ScheduledTaskOperation`, `PowerPlanOperation`, `PowerSettingOperation`, `AppxOperation`, `ScriptOperation` (PowerShell check, capture, apply and restore with saved state), with their enums. |
 
 ## Services
@@ -115,7 +118,8 @@ Logic with no UI dependencies.
 | `Boost/` | `GameBoostService` ticks every two seconds. `IGameDetector` and `GameDetector` find games, `GameLocations` holds library paths and name rules. `TimerBooster` holds the 0.5 ms timer, `ProcessBooster` raises priority and disables power throttling, `PowerBooster` applies power settings with a journal in `BoostJournalStore`. `BoostPowerSettings` lists the targets. `TimerPolicy` checks the system wide timer requirement. `WifiScanBooster` pauses Wi-Fi background scanning with `WifiJournalStore`. `VibranceBooster` raises digital vibrance while CS2 runs with `VibranceJournalStore`. |
 | `Display/` | `VibranceController` reads and writes vibrance on every NVIDIA and AMD screen. |
 | `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. |
-| `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
+| `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AppLifetime` (restart request after an update), `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
+| `Updates/` | `UpdateSource` (manifest URL, allowed host, public key), `ManifestVerifier` (ECDSA P-256 signature check), `UpdateClient` (fetch, verify, refuse older manifests, cache), `AppUpdater` (download with size and SHA-256 check, swap the running exe, clean up the old one), `UntrustedUpdateException`. |
 | `Settings/` | `SettingsStore` reads and writes `settings.json`. `SettingsService` exposes settings, cleans the custom game list and applies the language. |
 
 ## ViewModels
@@ -129,6 +133,7 @@ Logic with no UI dependencies.
 | `Pages/DashboardViewModel.cs` | Overview: detected profile, hardware and Windows details, apply recommended, restore point. |
 | `Pages/GameBoostViewModel.cs` | Game Boost: live status, options, CS2 vibrance, ping test, custom games, one click input lag and ping fix. |
 | `Pages/TweakPageViewModel.cs` | One tweak category with an applied counter. |
+| `Pages/UpdatesViewModel.cs` | Updates: app version check and install, signed patches shown as tweak rows. |
 | `Pages/SettingsViewModel.cs` | Language, restore point, tray, start with Windows, revert everything this app changed, open logs. |
 | `Items/TweakItemViewModel.cs` | One tweak row: state, busy and error handling, toggle command. |
 | `Items/SpecRowViewModel.cs`, `SpecGroupViewModel.cs`, `SpecTone.cs` | Rows and groups of the overview details table. |
@@ -144,7 +149,9 @@ Logic with no UI dependencies.
 | `Pages/DashboardPage.xaml` | Overview page. |
 | `Pages/GameBoostPage.xaml` | Game Boost page. |
 | `Pages/TweakPage.xaml` | Generic tweak list page used by every category. |
+| `Pages/UpdatesPage.xaml` | Updates page. |
 | `Pages/SettingsPage.xaml` | Settings page. |
+| `Templates/TweakRowTemplate.xaml` | Tweak row shared by category pages and the patch list. |
 | `Tray/TrayIcon.cs` | Notification area icon on plain Win32: message window, click handling, native menu. |
 | `Tray/TrayController.cs` | Hides the window to the tray on close, restores it, supports silent start. |
 | `Welcome/WelcomeWindow.xaml(.cs)` | First run wizard shown with `--first-run` before the main window. Closing it skips the setup. |
@@ -153,6 +160,7 @@ Logic with no UI dependencies.
 
 | File | Purpose |
 | --- | --- |
+| `Converters.xaml` | Shared value converters. Merged first. |
 | `Colors.xaml` | Every color token. The only place colors are defined. |
 | `Typography.xaml` | Font families and text styles. |
 | `Buttons.xaml` | Primary and ghost buttons. |
@@ -175,6 +183,7 @@ Stored per user under `%LOCALAPPDATA%\slahManager`, or under the folder named by
 | `wifi-journal.json` | Wi-Fi interfaces whose scanning is paused. Removed when the game closes. |
 | `vibrance-journal.json` | Original screen vibrance while CS2 runs. Removed when the game closes. |
 | `logs/app.log` | Record of changes and errors. |
+| `updates/` | Last verified manifest and signature, and a downloaded exe until it is installed. |
 
 ## Data flow
 
@@ -202,3 +211,13 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
 | `unattend/slahos.xml` | Answer file: Russian setup, generic Pro install key, all Windows setup screens skipped, local `Player` account with one auto sign-in, updates paused for 7 days, slahManager welcome on first sign-in. |
+
+## updates
+
+Signed updates served from `https://slahmanager.pp.ua/updates/`.
+
+| Path | Purpose |
+| --- | --- |
+| `updates/New-SigningKey.ps1` | Creates the ECDSA P-256 signing key once, outside the repository, and prints the public key for `UpdateSource`. |
+| `updates/patches/*.json` | Patches: tweak definitions with ids starting with `patch.`, category `updates` and optional translations. |
+| `tools/UpdatePublisher/` | Console tool: builds the manifest from the release exe and the patches, signs it, uploads the exe, manifest and signature over SSH. `dotnet run --project tools/UpdatePublisher -- --ssh-key <key> --notes-ru "..." --notes-en "..."`. |

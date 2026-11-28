@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 using SlahManager.Infrastructure;
 using SlahManager.Models.Welcome;
 using SlahManager.Services;
 using SlahManager.Services.Platform;
+using SlahManager.Services.Updates;
 using SlahManager.ViewModels;
 using SlahManager.ViewModels.Welcome;
 using SlahManager.Views;
@@ -31,8 +33,10 @@ public partial class App : Application
             return;
         }
 
+        AppUpdater.CleanupPreviousVersion();
         _services = AppServices.Create();
         _services.Settings.ApplyLanguage();
+        _services.Lifetime.RestartRequested += (_, executable) => Restart(executable);
 
         FirstRunPlan? plan = null;
         if (e.Args.Contains(StartupService.FirstRunArgument, StringComparer.OrdinalIgnoreCase))
@@ -66,6 +70,15 @@ public partial class App : Application
         _tray?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
+    }
+
+    private void Restart(string executable)
+    {
+        _instance?.Dispose();
+        _instance = null;
+
+        Process.Start(new ProcessStartInfo(executable) { UseShellExecute = false });
+        Shutdown();
     }
 
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

@@ -195,5 +195,21 @@
   "welcome.setup.boost.title": "Game Boost",
   "welcome.setup.boost.description": "While a game runs: 0.5 ms timer, high priority and full CPU power. Everything returns when you quit.",
   "welcome.setup.startup.title": "Start with Windows",
-  "welcome.setup.startup.description": "slahManager waits in the tray so Game Boost works without opening the window."
+  "welcome.setup.startup.description": "slahManager waits in the tray so Game Boost works without opening the window.",
+  "nav.updates": "Updates",
+  "updates.subtitle": "New versions of slahManager and patches for the system. Everything is signed, and nothing unsigned is installed.",
+  "updates.app.label": "APPLICATION",
+  "updates.check": "Check",
+  "updates.install": "Update",
+  "updates.lastChecked": "CHECKED {0}",
+  "updates.state.idle": "Not checked yet.",
+  "updates.state.checking": "Checking for updates...",
+  "updates.state.uptodate": "You have the latest version.",
+  "updates.state.available": "Version {0} is available.",
+  "updates.state.downloading": "Downloading... {0}%",
+  "updates.state.failed": "The update server is not reachable. Try again later.",
+  "updates.state.untrusted": "The update was rejected: its signature does not match. Nothing was installed.",
+  "updates.state.gamerunning": "A game is running. Update after you quit it.",
+  "updates.patches.label": "PATCHES",
+  "updates.patches.empty": "No patches yet. They appear here as soon as they are published."
 }

@@ -25,4 +25,6 @@ public sealed class TweakDefinition
     public TweakRequirements Requirements { get; init; } = new();
 
     public List<OperationDefinition> Operations { get; init; } = [];
+
+    public Dictionary<string, TweakText> Translations { get; init; } = [];
 }

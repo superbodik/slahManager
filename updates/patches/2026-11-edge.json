@@ -1,0 +1,20 @@
+[
+  {
+    "id": "patch.2026-11.edge-background",
+    "name": "Edge stays closed when closed",
+    "description": "Turns off Edge startup boost and background mode. Edge stops preloading at sign-in and no longer keeps its processes in memory after the last window is closed.",
+    "category": "updates",
+    "risk": "low",
+    "recommended": true,
+    "operations": [
+      { "type": "registry", "hive": "localMachine", "path": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "StartupBoostEnabled", "kind": "dword", "value": 0 },
+      { "type": "registry", "hive": "localMachine", "path": "SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BackgroundModeEnabled", "kind": "dword", "value": 0 }
+    ],
+    "translations": {
+      "ru": {
+        "name": "Edge закрывается полностью",
+        "description": "Выключает ускорение запуска и фоновый режим Edge. Он перестаёт загружаться заранее при входе и не держит процессы в памяти после закрытия последнего окна."
+      }
+    }
+  }
+]
