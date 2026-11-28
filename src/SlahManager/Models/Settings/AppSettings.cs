@@ -20,6 +20,10 @@ public sealed class AppSettings
 
     public bool BoostPauseWifiScan { get; set; }
 
+    public bool BoostLimitTraffic { get; set; }
+
+    public bool BoostCleanMemory { get; set; }
+
     public bool Cs2Vibrance { get; set; }
 
     public int Cs2VibranceLevel { get; set; } = 80;

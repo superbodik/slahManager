@@ -114,6 +114,18 @@ public sealed class GameBoostViewModel : PageViewModel
         set => ChangeOption(() => _settings.BoostPauseWifiScan = value);
     }
 
+    public bool BoostTraffic
+    {
+        get => _settings.BoostLimitTraffic;
+        set => ChangeOption(() => _settings.BoostLimitTraffic = value);
+    }
+
+    public bool BoostMemory
+    {
+        get => _settings.BoostCleanMemory;
+        set => ChangeOption(() => _settings.BoostCleanMemory = value);
+    }
+
     public bool Cs2Vibrance
     {
         get => _settings.Cs2Vibrance;
@@ -267,6 +279,20 @@ public sealed class GameBoostViewModel : PageViewModel
         else if (state.WifiBlocked)
         {
             parts.Add(Text.Get("boost.live.wifiBlocked"));
+        }
+
+        if (state.TrafficLimited && !state.TrafficBlocked)
+        {
+            parts.Add(Text.Get("boost.live.traffic"));
+        }
+        else if (state.TrafficBlocked)
+        {
+            parts.Add(Text.Get("boost.live.trafficBlocked"));
+        }
+
+        if (state.MemoryFreedMegabytes is { } freed)
+        {
+            parts.Add(Text.Format("boost.live.memory", freed));
         }
 
         if (state.VibrancePercent is { } vibrance)
@@ -434,6 +460,8 @@ public sealed class GameBoostViewModel : PageViewModel
         _settings.BoostProcessPriority = true;
         _settings.BoostCpuPower = true;
         _settings.BoostPauseWifiScan = true;
+        _settings.BoostLimitTraffic = true;
+        _settings.BoostCleanMemory = true;
         ChangeOption(static () => { });
     }
 

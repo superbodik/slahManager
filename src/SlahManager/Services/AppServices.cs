@@ -79,6 +79,8 @@ public sealed class AppServices
             new ProcessBooster(),
             new PowerBooster(new BoostJournalStore()),
             new WifiScanBooster(new WifiJournalStore()),
+            new TrafficBooster(new TrafficJournalStore()),
+            new MemoryBooster(),
             new VibranceBooster(vibrance, new VibranceJournalStore()));
 
         return new AppServices

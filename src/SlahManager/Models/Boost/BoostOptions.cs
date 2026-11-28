@@ -6,10 +6,12 @@ public sealed record BoostOptions(
     bool ProcessPriority,
     bool CpuPower,
     bool PauseWifiScan,
+    bool LimitTraffic,
+    bool CleanMemory,
     bool Cs2Vibrance,
     int VibranceLevel,
     IReadOnlyList<string> CustomGames)
 {
     public string Signature =>
-        $"{Enabled}|{TimerResolution}|{ProcessPriority}|{CpuPower}|{PauseWifiScan}|{Cs2Vibrance}|{VibranceLevel}|{string.Join(',', CustomGames)}";
+        $"{Enabled}|{TimerResolution}|{ProcessPriority}|{CpuPower}|{PauseWifiScan}|{LimitTraffic}|{CleanMemory}|{Cs2Vibrance}|{VibranceLevel}|{string.Join(',', CustomGames)}";
 }

@@ -152,6 +152,8 @@ public sealed class MainViewModel : LocalizedObject
             _services.Settings.BoostProcessPriority = true;
             _services.Settings.BoostCpuPower = true;
             _services.Settings.BoostPauseWifiScan = true;
+            _services.Settings.BoostLimitTraffic = true;
+            _services.Settings.BoostCleanMemory = true;
         }
 
         if (plan.EnableStartup)

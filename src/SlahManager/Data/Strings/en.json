@@ -211,5 +211,12 @@
   "updates.state.untrusted": "The update was rejected: its signature does not match. Nothing was installed.",
   "updates.state.gamerunning": "A game is running. Update after you quit it.",
   "updates.patches.label": "PATCHES",
-  "updates.patches.empty": "No patches yet. They appear here as soon as they are published."
+  "updates.patches.empty": "No patches yet. They appear here as soon as they are published.",
+  "boost.traffic": "Keep background uploads off your ping",
+  "boost.traffic.description": "While a game runs, torrent clients and cloud sync (OneDrive, Google Drive, Dropbox, MEGA, Yandex Disk) may upload at most 2 Mbit/s, and Windows background downloads get a smaller share of the line. Limits are removed when the game closes. Browser and Steam downloads are not limited.",
+  "boost.memory": "Free memory for the game",
+  "boost.memory.description": "When a game starts, Windows drops its standby cache, and again if free memory runs out during the match, at most once every 5 minutes. Helps against stutter on PCs with 8 to 16 GB. Nothing is closed.",
+  "boost.live.traffic": "Background uploads limited",
+  "boost.live.trafficBlocked": "Background limit was refused",
+  "boost.live.memory": "Freed {0} MB"
 }

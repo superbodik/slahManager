@@ -161,6 +161,46 @@
                                           IsChecked="{Binding BoostWifi, Mode=TwoWay}"/>
                         </Grid>
                     </Border>
+                    <Border Padding="0,20"
+                            BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="{loc:Loc boost.traffic}" FontSize="14"/>
+                                <TextBlock Margin="0,5,0,0"
+                                           Text="{loc:Loc boost.traffic.description}"
+                                           Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1"
+                                          VerticalAlignment="Center"
+                                          Style="{StaticResource SwitchToggle}"
+                                          IsChecked="{Binding BoostTraffic, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
+                    <Border Padding="0,20"
+                            BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,40,0">
+                                <TextBlock Text="{loc:Loc boost.memory}" FontSize="14"/>
+                                <TextBlock Margin="0,5,0,0"
+                                           Text="{loc:Loc boost.memory.description}"
+                                           Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1"
+                                          VerticalAlignment="Center"
+                                          Style="{StaticResource SwitchToggle}"
+                                          IsChecked="{Binding BoostMemory, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Border>
 

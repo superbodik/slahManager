@@ -91,6 +91,18 @@ public sealed class SettingsService
         set => Update(() => _settings.BoostPauseWifiScan == value, () => _settings.BoostPauseWifiScan = value);
     }
 
+    public bool BoostLimitTraffic
+    {
+        get => _settings.BoostLimitTraffic;
+        set => Update(() => _settings.BoostLimitTraffic == value, () => _settings.BoostLimitTraffic = value);
+    }
+
+    public bool BoostCleanMemory
+    {
+        get => _settings.BoostCleanMemory;
+        set => Update(() => _settings.BoostCleanMemory == value, () => _settings.BoostCleanMemory = value);
+    }
+
     public bool Cs2Vibrance
     {
         get => _settings.Cs2Vibrance;
@@ -120,6 +132,8 @@ public sealed class SettingsService
         _settings.BoostProcessPriority,
         _settings.BoostCpuPower,
         _settings.BoostPauseWifiScan,
+        _settings.BoostLimitTraffic,
+        _settings.BoostCleanMemory,
         _settings.Cs2Vibrance,
         _settings.Cs2VibranceLevel,
         CustomGames);

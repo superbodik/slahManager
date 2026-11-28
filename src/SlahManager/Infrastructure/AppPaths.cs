@@ -23,6 +23,8 @@ public static class AppPaths
 
     public static string VibranceJournal { get; } = Path.Combine(DataRoot, "vibrance-journal.json");
 
+    public static string TrafficJournal { get; } = Path.Combine(DataRoot, "traffic-journal.json");
+
     public static string InstanceKey { get; } =
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(DataRoot.ToLowerInvariant())))[..12];
 
