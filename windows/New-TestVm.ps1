@@ -51,6 +51,7 @@ if ($freeGB -lt $MemoryGB + 0.5) {
     exit 1
 }
 
-Start-VM -Name $Name
 Start-Process vmconnect.exe -ArgumentList 'localhost', $Name
-Write-Host "VM '$Name' started. Press any key in the VM window when it asks to boot from DVD."
+Write-Host "Click inside the VM window, then press Enter here to power it on and keep tapping Space there until setup starts." -ForegroundColor Yellow
+Read-Host | Out-Null
+Start-VM -Name $Name
