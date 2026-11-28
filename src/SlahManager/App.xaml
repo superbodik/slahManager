@@ -30,6 +30,9 @@
             <DataTemplate DataType="{x:Type pages:GameBoostViewModel}">
                 <views:GameBoostPage/>
             </DataTemplate>
+            <DataTemplate DataType="{x:Type pages:HardwareViewModel}">
+                <views:HardwarePage/>
+            </DataTemplate>
             <DataTemplate DataType="{x:Type pages:DriversViewModel}">
                 <views:DriversPage/>
             </DataTemplate>

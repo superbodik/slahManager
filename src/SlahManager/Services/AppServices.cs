@@ -58,6 +58,10 @@ public sealed class AppServices
 
     public required WindowsUpdateClient WindowsUpdate { get; init; }
 
+    public required AcerGaming Acer { get; init; }
+
+    public required TelemetryReader Telemetry { get; init; }
+
     public static AppServices Create()
     {
         var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
@@ -78,6 +82,7 @@ public sealed class AppServices
         var settings = new SettingsService(new SettingsStore());
         var restorePoints = new RestorePointService();
         var vibrance = new VibranceController();
+        var acer = new AcerGaming();
 
         var boost = new GameBoostService(
             () => settings.BoostOptions,
@@ -113,7 +118,9 @@ public sealed class AppServices
             Lifetime = new AppLifetime(),
             Relays = new ValveRelayDirectory(http),
             Tracer = new RouteTracer(),
-            WindowsUpdate = new WindowsUpdateClient()
+            WindowsUpdate = new WindowsUpdateClient(),
+            Acer = acer,
+            Telemetry = new TelemetryReader(acer)
         };
     }
 }

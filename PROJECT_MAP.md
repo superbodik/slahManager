@@ -120,6 +120,7 @@ Logic with no UI dependencies.
 | `Boost/` | `GameBoostService` ticks every two seconds. `IGameDetector` and `GameDetector` find games, `GameLocations` holds library paths and name rules. `TimerBooster` holds the 0.5 ms timer, `ProcessBooster` raises priority and disables power throttling, `PowerBooster` applies power settings with a journal in `BoostJournalStore`. `BoostPowerSettings` lists the targets. `TimerPolicy` checks the system wide timer requirement. `WifiScanBooster` pauses Wi-Fi background scanning with `WifiJournalStore`. `VibranceBooster` raises digital vibrance while CS2 runs with `VibranceJournalStore`. `TrafficBooster` adds `slahManager-*` QoS policies that cap uploads of torrent and cloud sync apps and lowers Delivery Optimization background bandwidth, with `TrafficJournalStore`. `MemoryBooster` purges the standby list when a game starts and when free memory runs out. |
 | `Display/` | `VibranceController` reads and writes vibrance on every NVIDIA and AMD screen. |
 | `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. `PingSampler` takes the samples, also per hop with a limited TTL. `ValveRelayDirectory` reads Valve's CS2 relay list and ranks regions by ping. `RouteTracer` finds the hops to a relay, measures each one and classifies it as home, provider or internet. `RouteAnalyzer` decides where loss starts. |
+| `Hardware/` telemetry | `TelemetryReader` combines CPU load, memory and power from Windows, GPU readings from `NvidiaSmi` and sensors from `AcerGaming` (Acer gaming WMI: sensors, supported and current cooling mode, mode switch). |
 | `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AppLifetime` (restart request after an update), `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
 | `WindowsUpdate/` | `WindowsUpdateClient`: searches and installs drivers and Windows updates through the Windows Update Agent COM API, classifies failures (service off, offline, not elevated). |
 | `Updates/` | `UpdateSource` (manifest URL, allowed host, public key), `ManifestVerifier` (ECDSA P-256 signature check), `UpdateClient` (fetch, verify, refuse older manifests, cache), `AppUpdater` (download with size and SHA-256 check, swap the running exe, clean up the old one), `UntrustedUpdateException`. |
@@ -138,6 +139,7 @@ Logic with no UI dependencies.
 | `Items/RegionRowViewModel.cs`, `HopRowViewModel.cs` | Rows of the route check. |
 | `Pages/GameBoostViewModel.cs` | Game Boost: live status, options, CS2 vibrance, ping test, custom games, one click input lag and ping fix. |
 | `Pages/TweakPageViewModel.cs` | One tweak category with an applied counter. |
+| `Pages/HardwareViewModel.cs` | Hardware page: live CPU, GPU, memory and power readings every two seconds while visible, Acer cooling mode switch. |
 | `Pages/DriversViewModel.cs` | Drivers page: Windows Update drivers for this PC, graphics driver link, Windows updates. Also installs drivers on first run. |
 | `Pages/UpdateListViewModel.cs` | One searchable and installable list (drivers or Windows updates). |
 | `Items/UpdateRowViewModel.cs` | One update with a selection switch. |
@@ -157,6 +159,7 @@ Logic with no UI dependencies.
 | `Pages/DashboardPage.xaml` | Overview page. |
 | `Pages/GameBoostPage.xaml` | Game Boost page. |
 | `Pages/TweakPage.xaml` | Generic tweak list page used by every category. |
+| `Pages/HardwarePage.xaml` | Hardware page. |
 | `Pages/DriversPage.xaml` | Drivers page. |
 | `Templates/UpdateListTemplate.xaml` | Layout of one update list. |
 | `Pages/UpdatesPage.xaml` | Updates page. |

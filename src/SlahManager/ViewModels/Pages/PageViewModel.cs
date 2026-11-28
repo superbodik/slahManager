@@ -19,4 +19,12 @@ public abstract class PageViewModel : LocalizedObject
         get => _badge;
         protected set => SetProperty(ref _badge, value);
     }
+
+    public virtual void OnShown()
+    {
+    }
+
+    public virtual void OnHidden()
+    {
+    }
 }

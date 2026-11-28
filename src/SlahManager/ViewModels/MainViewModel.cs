@@ -37,12 +37,20 @@ public sealed class MainViewModel : LocalizedObject
     public string MachineName => Environment.MachineName.ToUpperInvariant();
 
     public string Version { get; } =
-        System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(2) ?? string.Empty;
+        System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString(3) ?? string.Empty;
 
     public PageViewModel? CurrentPage
     {
         get => _currentPage;
-        set => SetProperty(ref _currentPage, value);
+        set
+        {
+            var previous = _currentPage;
+            if (SetProperty(ref _currentPage, value))
+            {
+                previous?.OnHidden();
+                value?.OnShown();
+            }
+        }
     }
 
     public bool IsLoading
@@ -99,6 +107,8 @@ public sealed class MainViewModel : LocalizedObject
                 Pages.Add(new TweakPageViewModel(descriptor, group));
             }
         }
+
+        Pages.Add(new HardwareViewModel(_services.Telemetry, _services.Acer, hardware));
 
         var driversPage = new DriversViewModel(_services.WindowsUpdate, _services.Boost, hardware);
 
