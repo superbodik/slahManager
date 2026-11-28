@@ -1,11 +1,14 @@
 using System.Windows;
 using System.Windows.Threading;
 using SlahManager.Infrastructure;
+using SlahManager.Models.Welcome;
 using SlahManager.Services;
 using SlahManager.Services.Platform;
 using SlahManager.ViewModels;
+using SlahManager.ViewModels.Welcome;
 using SlahManager.Views;
 using SlahManager.Views.Tray;
+using SlahManager.Views.Welcome;
 
 namespace SlahManager;
 
@@ -31,7 +34,18 @@ public partial class App : Application
         _services = AppServices.Create();
         _services.Settings.ApplyLanguage();
 
-        var window = new MainWindow { DataContext = new MainViewModel(_services, e.Args.Contains(StartupService.FirstRunArgument, StringComparer.OrdinalIgnoreCase)) };
+        FirstRunPlan? plan = null;
+        if (e.Args.Contains(StartupService.FirstRunArgument, StringComparer.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var welcome = new WelcomeWindow(new WelcomeViewModel(_services.Settings, _services.Accounts));
+            welcome.ShowDialog();
+            plan = welcome.Plan;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+        }
+
+        var window = new MainWindow { DataContext = new MainViewModel(_services, plan) };
+        MainWindow = window;
         _tray = new TrayController(window, _services.Settings);
         _instance.ListenForSignal(() => Dispatcher.BeginInvoke(() => _tray.Restore()));
         _services.Boost.Start();

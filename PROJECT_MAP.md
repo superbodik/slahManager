@@ -74,7 +74,7 @@ Cross cutting helpers with no business logic.
 | `Logger.cs` | Append only file log under the data folder. |
 | `SingleInstanceGuard.cs` | Named mutex and show signal so a second launch reopens the first window. |
 | `Processes/` | `ProcessRunner`, `ProcessResult`, `PowerShellRunner`, `PowerShellText`: external programs and generated scripts. |
-| `Native/` | Raw Windows API imports: `Kernel32`, `Ntdll`, `PowrProf`, `Shell32`, `User32`, their structures, `ProcessHandle` for process queries and power throttling, `NvApi` (NVIDIA digital vibrance) and `AdlApi` (AMD saturation), both loaded at run time only when the driver is present. |
+| `Native/` | Raw Windows API imports: `Kernel32`, `NetApi32` (local account name, full name and password), `Ntdll`, `PowrProf`, `Shell32`, `User32`, their structures, `ProcessHandle` for process queries and power throttling, `NvApi` (NVIDIA digital vibrance) and `AdlApi` (AMD saturation), both loaded at run time only when the driver is present. |
 
 ## Localization
 
@@ -98,6 +98,7 @@ Data only.
 | `Boost/` | `BoostOptions`, `BoostState`, `GameProcess`, `PowerSettingTarget`, `BoostJournal`, `BoostJournalEntry`, `VibranceJournalEntry`. |
 | `Display/` | `DisplayVendor`, `VibranceTarget` (raw driver value and percent mapping). |
 | `Network/` | `ConnectionKind`, `PingStats`, `PingReport`. |
+| `Welcome/` | `WelcomeStep` and `FirstRunPlan`: the welcome wizard steps and the choices it hands to the main window. |
 | `Tweaks/` | `TweakDefinition`, `TweakRequirements`, `TweakCategory`, `RiskLevel`, `Availability`, `TweakResult`, `CategoryDescriptor(s)`. |
 | `Tweaks/Operations/` | Polymorphic operations: `RegistryOperation`, `RegistryFlagOperation`, `ServiceOperation`, `ScheduledTaskOperation`, `PowerPlanOperation`, `PowerSettingOperation`, `AppxOperation`, `ScriptOperation` (PowerShell check, capture, apply and restore with saved state), with their enums. |
 
@@ -114,7 +115,7 @@ Logic with no UI dependencies.
 | `Boost/` | `GameBoostService` ticks every two seconds. `IGameDetector` and `GameDetector` find games, `GameLocations` holds library paths and name rules. `TimerBooster` holds the 0.5 ms timer, `ProcessBooster` raises priority and disables power throttling, `PowerBooster` applies power settings with a journal in `BoostJournalStore`. `BoostPowerSettings` lists the targets. `TimerPolicy` checks the system wide timer requirement. `WifiScanBooster` pauses Wi-Fi background scanning with `WifiJournalStore`. `VibranceBooster` raises digital vibrance while CS2 runs with `VibranceJournalStore`. |
 | `Display/` | `VibranceController` reads and writes vibrance on every NVIDIA and AMD screen. |
 | `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. |
-| `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`. |
+| `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
 | `Settings/` | `SettingsStore` reads and writes `settings.json`. `SettingsService` exposes settings, cleans the custom game list and applies the language. |
 
 ## ViewModels
@@ -123,7 +124,7 @@ Logic with no UI dependencies.
 | --- | --- |
 | `Items/ChoiceOption.cs` | One option of a segmented choice, used for vibrance levels. |
 | `Base/` | `ObservableObject`, `LocalizedObject` (refreshes on language change), `RelayCommand`, `AsyncRelayCommand`, `ParameterizedCommand`. |
-| `MainViewModel.cs` | Shell: scans hardware, builds pages, owns navigation and loading state. |
+| `MainViewModel.cs` | Shell: scans hardware, builds pages, owns navigation and loading state, runs the first run plan. |
 | `Pages/PageViewModel.cs` | Base for navigation pages with localized title and badge. |
 | `Pages/DashboardViewModel.cs` | Overview: detected profile, hardware and Windows details, apply recommended, restore point. |
 | `Pages/GameBoostViewModel.cs` | Game Boost: live status, options, CS2 vibrance, ping test, custom games, one click input lag and ping fix. |
@@ -131,6 +132,8 @@ Logic with no UI dependencies.
 | `Pages/SettingsViewModel.cs` | Language, restore point, tray, start with Windows, revert everything this app changed, open logs. |
 | `Items/TweakItemViewModel.cs` | One tweak row: state, busy and error handling, toggle command. |
 | `Items/SpecRowViewModel.cs`, `SpecGroupViewModel.cs`, `SpecTone.cs` | Rows and groups of the overview details table. |
+| `Items/StepMarker.cs` | One progress bar segment of the welcome wizard. |
+| `Welcome/WelcomeViewModel.cs` | First run wizard: language, account (slahOS only), setup choices. |
 | `Builders/SpecGroupBuilder.cs` | Builds the overview details from the hardware profile. |
 
 ## Views
@@ -144,6 +147,7 @@ Logic with no UI dependencies.
 | `Pages/SettingsPage.xaml` | Settings page. |
 | `Tray/TrayIcon.cs` | Notification area icon on plain Win32: message window, click handling, native menu. |
 | `Tray/TrayController.cs` | Hides the window to the tray on close, restores it, supports silent start. |
+| `Welcome/WelcomeWindow.xaml(.cs)` | First run wizard shown with `--first-run` before the main window. Closing it skips the setup. |
 
 ## Themes
 
@@ -154,7 +158,7 @@ Logic with no UI dependencies.
 | `Buttons.xaml` | Primary and ghost buttons. |
 | `Switch.xaml` | Animated on off switch. |
 | `Segmented.xaml` | Segmented choice control used for language. |
-| `TextBox.xaml` | Flat text box. |
+| `TextBox.xaml` | Flat text box and password box. |
 | `Navigation.xaml` | Sidebar list and items. |
 | `ScrollBars.xaml` | Thin dark scroll bar. |
 | `WindowControls.xaml` | Minimize, maximize and close buttons. |
@@ -197,4 +201,4 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `Read-AcerFirmware.ps1` | Read-only dump of the Acer BIOS configuration and NitroSense WMI interfaces, for building the BIOS tab. |
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
-| `unattend/slahos.xml` | Answer file: Russian setup, local account, slahManager first run. |
+| `unattend/slahos.xml` | Answer file: Russian setup, generic Pro install key, all Windows setup screens skipped, local `Player` account with one auto sign-in, updates paused for 7 days, slahManager welcome on first sign-in. |

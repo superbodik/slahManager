@@ -41,6 +41,8 @@ public sealed class AppServices
 
     public required ShellService Shell { get; init; }
 
+    public required AccountService Accounts { get; init; }
+
     public static AppServices Create()
     {
         var executors = new OperationExecutorRegistry(
@@ -84,7 +86,8 @@ public sealed class AppServices
             Ping = new PingTester(),
             Vibrance = vibrance,
             Dialogs = new DialogService(),
-            Shell = new ShellService()
+            Shell = new ShellService(),
+            Accounts = new AccountService()
         };
     }
 }

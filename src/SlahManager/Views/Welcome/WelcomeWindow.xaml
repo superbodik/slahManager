@@ -1,0 +1,245 @@
+<Window x:Class="SlahManager.Views.Welcome.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SlahManager.Localization"
+        Title="slahManager"
+        Width="860"
+        Height="580"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}"
+        FontSize="13"
+        TextOptions.TextRenderingMode="Grayscale"
+        UseLayoutRounding="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36"
+                      ResizeBorderThickness="0"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="28,0,0,0">
+                    <TextBlock Text="slahManager"
+                               FontFamily="{StaticResource MonoFont}"
+                               FontSize="12"
+                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding StepLabel}"
+                               Margin="12,0,0,0"
+                               FontFamily="{StaticResource MonoFont}"
+                               FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right"
+                        Style="{StaticResource CloseCaptionButton}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        Content="&#xE8BB;"
+                        Click="OnClose"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="72,36,72,0">
+
+                <StackPanel Visibility="{Binding IsHello, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{loc:Loc welcome.hello.label}" Style="{StaticResource LabelText}"/>
+                    <TextBlock Text="{loc:Loc welcome.hello.title}"
+                               Margin="0,18,0,0"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="44"
+                               FontWeight="Light"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Loc welcome.hello.subtitle}"
+                               Margin="0,14,0,0"
+                               MaxWidth="560"
+                               HorizontalAlignment="Left"
+                               FontSize="14"
+                               LineHeight="22"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="{loc:Loc welcome.hello.language}"
+                               Margin="0,48,0,10"
+                               Style="{StaticResource LabelText}"/>
+                    <Border HorizontalAlignment="Left"
+                            Padding="3"
+                            BorderBrush="{StaticResource LineStrongBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Русский"
+                                         GroupName="WelcomeLanguage"
+                                         Style="{StaticResource SegmentedButton}"
+                                         IsChecked="{Binding IsRussian, Mode=TwoWay}"/>
+                            <RadioButton Content="English"
+                                         GroupName="WelcomeLanguage"
+                                         Style="{StaticResource SegmentedButton}"
+                                         IsChecked="{Binding IsEnglish, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsAccount, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{loc:Loc welcome.account.label}" Style="{StaticResource LabelText}"/>
+                    <TextBlock Text="{loc:Loc welcome.account.title}"
+                               Margin="0,18,0,0"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="34"
+                               FontWeight="Light"/>
+                    <TextBlock Text="{loc:Loc welcome.account.subtitle}"
+                               Margin="0,10,0,0"
+                               MaxWidth="560"
+                               HorizontalAlignment="Left"
+                               Style="{StaticResource BodyText}"/>
+
+                    <Grid Margin="0,30,0,0" MaxWidth="560" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="340"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="{loc:Loc welcome.account.name}" VerticalAlignment="Center" Style="{StaticResource LabelText}"/>
+                        <TextBox x:Name="NameBox"
+                                 Grid.Row="0"
+                                 Grid.Column="1"
+                                 MaxLength="20"
+                                 Style="{StaticResource FlatTextBox}"
+                                 Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="2" Text="{loc:Loc welcome.account.password}" VerticalAlignment="Center" Style="{StaticResource LabelText}"/>
+                        <PasswordBox x:Name="PasswordInput"
+                                     Grid.Row="2"
+                                     Grid.Column="1"
+                                     Style="{StaticResource FlatPasswordBox}"
+                                     PasswordChanged="OnPasswordChanged"/>
+
+                        <TextBlock Grid.Row="4" Text="{loc:Loc welcome.account.confirm}" VerticalAlignment="Center" Style="{StaticResource LabelText}"/>
+                        <PasswordBox x:Name="ConfirmationInput"
+                                     Grid.Row="4"
+                                     Grid.Column="1"
+                                     Style="{StaticResource FlatPasswordBox}"
+                                     PasswordChanged="OnPasswordChanged"/>
+                    </Grid>
+
+                    <TextBlock Text="{loc:Loc welcome.account.hint}"
+                               Margin="140,14,0,0"
+                               MaxWidth="340"
+                               HorizontalAlignment="Left"
+                               Style="{StaticResource CaptionMono}"
+                               Foreground="{StaticResource TextMutedBrush}"/>
+                    <TextBlock Text="{Binding ErrorText}"
+                               Margin="140,10,0,0"
+                               Style="{StaticResource CaptionMono}"
+                               Foreground="{StaticResource DangerBrush}"
+                               Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsSetup, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{loc:Loc welcome.setup.label}" Style="{StaticResource LabelText}"/>
+                    <TextBlock Text="{loc:Loc welcome.setup.title}"
+                               Margin="0,18,0,0"
+                               FontFamily="{StaticResource DisplayFont}"
+                               FontSize="34"
+                               FontWeight="Light"/>
+                    <TextBlock Text="{loc:Loc welcome.setup.subtitle}"
+                               Margin="0,10,0,22"
+                               MaxWidth="560"
+                               HorizontalAlignment="Left"
+                               Style="{StaticResource BodyText}"/>
+
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,1" Padding="0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{loc:Loc welcome.setup.tweaks.title}" FontSize="14"/>
+                                <TextBlock Text="{loc:Loc welcome.setup.tweaks.description}" Margin="0,4,0,0" Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SwitchToggle}" IsChecked="{Binding ApplyRecommended, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
+
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{loc:Loc welcome.setup.boost.title}" FontSize="14"/>
+                                <TextBlock Text="{loc:Loc welcome.setup.boost.description}" Margin="0,4,0,0" Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SwitchToggle}" IsChecked="{Binding EnableGameBoost, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
+
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{loc:Loc welcome.setup.startup.title}" FontSize="14"/>
+                                <TextBlock Text="{loc:Loc welcome.setup.startup.description}" Margin="0,4,0,0" Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SwitchToggle}" IsChecked="{Binding EnableStartup, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="72,0,72,40">
+                <ItemsControl VerticalAlignment="Center" ItemsSource="{Binding Markers}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Bar" Width="28" Height="2" Margin="0,0,6,0" Background="{StaticResource LineStrongBrush}"/>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsReached}" Value="True">
+                                    <Setter TargetName="Bar" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{loc:Loc welcome.back}"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource GhostButton}"
+                            Command="{Binding BackCommand}"
+                            Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}"/>
+                    <Button Content="{Binding NextLabel}"
+                            MinWidth="132"
+                            IsDefault="True"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding NextCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

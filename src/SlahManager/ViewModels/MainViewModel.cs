@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using SlahManager.Models.Tweaks;
+using SlahManager.Models.Welcome;
 using SlahManager.Services;
 using SlahManager.Services.Platform;
 using SlahManager.ViewModels.Base;
@@ -14,11 +15,11 @@ public sealed class MainViewModel : LocalizedObject
     private const int MaxParallelChecks = 4;
 
     private readonly AppServices _services;
-    private readonly bool _firstRun;
+    private readonly FirstRunPlan? _firstRun;
     private PageViewModel? _currentPage;
     private bool _isLoading = true;
 
-    public MainViewModel(AppServices services, bool firstRun = false)
+    public MainViewModel(AppServices services, FirstRunPlan? firstRun = null)
     {
         _services = services;
         _firstRun = firstRun;
@@ -116,30 +117,42 @@ public sealed class MainViewModel : LocalizedObject
             settingsPage.LoadStartupAsync(),
             RefreshAsync(items));
 
-        if (_firstRun)
+        if (_firstRun is not null)
         {
-            await RunFirstSetupAsync(dashboard, settingsPage);
+            await RunFirstSetupAsync(_firstRun, dashboard, settingsPage);
         }
     }
 
-    private async Task RunFirstSetupAsync(DashboardViewModel dashboard, SettingsViewModel settingsPage)
+    private async Task RunFirstSetupAsync(FirstRunPlan plan, DashboardViewModel dashboard, SettingsViewModel settingsPage)
     {
-        Infrastructure.Logger.Info("First run setup started");
-        await dashboard.ApplyRecommendedNowAsync();
+        Infrastructure.Logger.Info($"First run setup started: {plan}");
 
-        _services.Settings.GameBoostEnabled = true;
-        _services.Settings.BoostTimerResolution = true;
-        _services.Settings.BoostProcessPriority = true;
-        _services.Settings.BoostCpuPower = true;
-        _services.Settings.BoostPauseWifiScan = true;
-
-        var startup = await _services.Startup.SetEnabledAsync(true);
-        if (startup.Success)
+        if (plan.ApplyRecommended)
         {
-            await settingsPage.LoadStartupAsync();
+            await dashboard.ApplyRecommendedNowAsync();
         }
 
-        Infrastructure.Logger.Info($"First run setup finished, startup task: {startup.Success}");
+        if (plan.EnableGameBoost)
+        {
+            _services.Settings.GameBoostEnabled = true;
+            _services.Settings.BoostTimerResolution = true;
+            _services.Settings.BoostProcessPriority = true;
+            _services.Settings.BoostCpuPower = true;
+            _services.Settings.BoostPauseWifiScan = true;
+        }
+
+        if (plan.EnableStartup)
+        {
+            var startup = await _services.Startup.SetEnabledAsync(true);
+            if (startup.Success)
+            {
+                await settingsPage.LoadStartupAsync();
+            }
+
+            Infrastructure.Logger.Info($"First run startup task: {startup.Success}");
+        }
+
+        Infrastructure.Logger.Info("First run setup finished");
     }
 
     private static async Task RefreshAsync(IEnumerable<TweakItemViewModel> items)
