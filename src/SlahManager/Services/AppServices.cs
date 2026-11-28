@@ -51,6 +51,10 @@ public sealed class AppServices
 
     public required AppLifetime Lifetime { get; init; }
 
+    public required ValveRelayDirectory Relays { get; init; }
+
+    public required RouteTracer Tracer { get; init; }
+
     public static AppServices Create()
     {
         var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
@@ -103,7 +107,9 @@ public sealed class AppServices
             Accounts = new AccountService(),
             Updates = new UpdateClient(http),
             Updater = new AppUpdater(http),
-            Lifetime = new AppLifetime()
+            Lifetime = new AppLifetime(),
+            Relays = new ValveRelayDirectory(http),
+            Tracer = new RouteTracer()
         };
     }
 }

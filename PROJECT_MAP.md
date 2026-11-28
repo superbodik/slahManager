@@ -77,7 +77,7 @@ Cross cutting helpers with no business logic.
 | `Logger.cs` | Append only file log under the data folder. |
 | `SingleInstanceGuard.cs` | Named mutex and show signal so a second launch reopens the first window. |
 | `Processes/` | `ProcessRunner`, `ProcessResult`, `PowerShellRunner`, `PowerShellText`: external programs and generated scripts. |
-| `Native/` | Raw Windows API imports: `Kernel32`, `NetApi32` (local account name, full name and password), `Ntdll`, `PowrProf`, `Shell32`, `User32`, their structures, `ProcessHandle` for process queries and power throttling, `NvApi` (NVIDIA digital vibrance) and `AdlApi` (AMD saturation), both loaded at run time only when the driver is present. |
+| `Native/` | Raw Windows API imports: `Kernel32`, `Advapi32` with `Privileges`, `NetApi32` (local account name, full name and password), `Ntdll`, `PowrProf`, `Shell32`, `User32`, their structures, `ProcessHandle` for process queries and power throttling, `NvApi` (NVIDIA digital vibrance) and `AdlApi` (AMD saturation), both loaded at run time only when the driver is present. |
 
 ## Localization
 
@@ -98,9 +98,9 @@ Data only.
 | `Profiles/` | `SystemProfile`: detected usage profile with localization keys. |
 | `Settings/` | `AppSettings`: language, restore point, tray, Game Boost options and custom games. |
 | `Backup/` | `TweakBackup` and `OperationSnapshot`: original state saved before a change. |
-| `Boost/` | `BoostOptions`, `BoostState`, `GameProcess`, `PowerSettingTarget`, `BoostJournal`, `BoostJournalEntry`, `VibranceJournalEntry`. |
+| `Boost/` | `BoostOptions`, `BoostState`, `GameProcess`, `PowerSettingTarget`, `BoostJournal`, `BoostJournalEntry`, `VibranceJournalEntry`, `TrafficJournal`, `MemoryLists`. |
 | `Display/` | `DisplayVendor`, `VibranceTarget` (raw driver value and percent mapping). |
-| `Network/` | `ConnectionKind`, `PingStats`, `PingReport`. |
+| `Network/` | `ConnectionKind`, `PingStats`, `PingReport`, `RelayRegion`, `RegionPing`, `HopZone`, `RouteHop`, `RouteVerdict`, `RouteReport`. |
 | `Updates/` | `UpdateManifest` (schema, issue time, app release, patches), `AppRelease` (version, URL, SHA-256, size, notes), `UpdateCheckState`. |
 | `Welcome/` | `WelcomeStep` and `FirstRunPlan`: the welcome wizard steps and the choices it hands to the main window. |
 | `Tweaks/` | `TweakDefinition` (with optional per language `Translations` of `TweakText`), `TweakRequirements`, `TweakCategory`, `RiskLevel`, `Availability`, `TweakResult`, `CategoryDescriptor(s)`. |
@@ -116,9 +116,9 @@ Logic with no UI dependencies.
 | `Hardware/` | `HardwareScanner` composes `CpuDetector`, `GpuDetector`, `MemoryDetector`, `StorageDetector`, `DeviceKindDetector`, `OsDetector`. `GpuClassifier` decides vendor and discrete or integrated. `WmiClient` wraps WMI queries. |
 | `Tweaks/` | `TweakCatalog` loads definitions. `TweakEngine` applies, checks and reverts with snapshots and rollback. `BackupStore` persists snapshots. `RequirementEvaluator` decides availability for the detected hardware. |
 | `Tweaks/Executors/` | One executor per operation kind plus `OperationExecutorRegistry`. Registry helpers: `RegistryAccess`, `RegistryValueConverter`, `RegistrySnapshotCodec`, `RegistryFlagString`. |
-| `Boost/` | `GameBoostService` ticks every two seconds. `IGameDetector` and `GameDetector` find games, `GameLocations` holds library paths and name rules. `TimerBooster` holds the 0.5 ms timer, `ProcessBooster` raises priority and disables power throttling, `PowerBooster` applies power settings with a journal in `BoostJournalStore`. `BoostPowerSettings` lists the targets. `TimerPolicy` checks the system wide timer requirement. `WifiScanBooster` pauses Wi-Fi background scanning with `WifiJournalStore`. `VibranceBooster` raises digital vibrance while CS2 runs with `VibranceJournalStore`. |
+| `Boost/` | `GameBoostService` ticks every two seconds. `IGameDetector` and `GameDetector` find games, `GameLocations` holds library paths and name rules. `TimerBooster` holds the 0.5 ms timer, `ProcessBooster` raises priority and disables power throttling, `PowerBooster` applies power settings with a journal in `BoostJournalStore`. `BoostPowerSettings` lists the targets. `TimerPolicy` checks the system wide timer requirement. `WifiScanBooster` pauses Wi-Fi background scanning with `WifiJournalStore`. `VibranceBooster` raises digital vibrance while CS2 runs with `VibranceJournalStore`. `TrafficBooster` adds `slahManager-*` QoS policies that cap uploads of torrent and cloud sync apps and lowers Delivery Optimization background bandwidth, with `TrafficJournalStore`. `MemoryBooster` purges the standby list when a game starts and when free memory runs out. |
 | `Display/` | `VibranceController` reads and writes vibrance on every NVIDIA and AMD screen. |
-| `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. |
+| `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. `PingSampler` takes the samples, also per hop with a limited TTL. `ValveRelayDirectory` reads Valve's CS2 relay list and ranks regions by ping. `RouteTracer` finds the hops to a relay, measures each one and classifies it as home, provider or internet. `RouteAnalyzer` decides where loss starts. |
 | `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AppLifetime` (restart request after an update), `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
 | `Updates/` | `UpdateSource` (manifest URL, allowed host, public key), `ManifestVerifier` (ECDSA P-256 signature check), `UpdateClient` (fetch, verify, refuse older manifests, cache), `AppUpdater` (download with size and SHA-256 check, swap the running exe, clean up the old one), `UntrustedUpdateException`. |
 | `Settings/` | `SettingsStore` reads and writes `settings.json`. `SettingsService` exposes settings, cleans the custom game list and applies the language. |
@@ -132,6 +132,8 @@ Logic with no UI dependencies.
 | `MainViewModel.cs` | Shell: scans hardware, builds pages, owns navigation and loading state, runs the first run plan. |
 | `Pages/PageViewModel.cs` | Base for navigation pages with localized title and badge. |
 | `Pages/DashboardViewModel.cs` | Overview: detected profile, hardware and Windows details, apply recommended, restore point. |
+| `Pages/RouteCheckViewModel.cs` | Route check on the Game Boost page: nearest CS2 regions, hops and a verdict. |
+| `Items/RegionRowViewModel.cs`, `HopRowViewModel.cs` | Rows of the route check. |
 | `Pages/GameBoostViewModel.cs` | Game Boost: live status, options, CS2 vibrance, ping test, custom games, one click input lag and ping fix. |
 | `Pages/TweakPageViewModel.cs` | One tweak category with an applied counter. |
 | `Pages/UpdatesViewModel.cs` | Updates: app version check and install, signed patches shown as tweak rows. |
@@ -182,6 +184,7 @@ Stored per user under `%LOCALAPPDATA%\slahManager`, or under the folder named by
 | `backups/<tweak id>.json` | Original state captured before a tweak was applied. Removed after a revert. |
 | `boost-journal.json` | Original power values while a Game Boost session is active. Removed when it ends. |
 | `wifi-journal.json` | Wi-Fi interfaces whose scanning is paused. Removed when the game closes. |
+| `traffic-journal.json` | Delivery Optimization value saved while background uploads are limited. Removed when the game closes. |
 | `vibrance-journal.json` | Original screen vibrance while CS2 runs. Removed when the game closes. |
 | `logs/app.log` | Record of changes and errors. |
 | `updates/` | Last verified manifest and signature, and a downloaded exe until it is installed. |

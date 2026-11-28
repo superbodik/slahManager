@@ -88,7 +88,8 @@ public sealed class MainViewModel : LocalizedObject
             items,
             _services.RestorePointGuard,
             _services.Ping,
-            _services.Vibrance));
+            _services.Vibrance,
+            new RouteCheckViewModel(_services.Relays, _services.Tracer)));
 
         foreach (var descriptor in CategoryDescriptors.All)
         {

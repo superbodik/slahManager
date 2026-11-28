@@ -8,15 +8,13 @@ namespace SlahManager.Services.Network;
 public sealed class PingTester
 {
     private const int Samples = 20;
-    private const int TimeoutMilliseconds = 1000;
-    private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(50);
     private static readonly IPAddress InternetTarget = IPAddress.Parse("1.1.1.1");
 
     public async Task<PingReport> RunAsync()
     {
         var (connection, gateway) = DetectConnection();
-        var router = gateway is null ? null : await MeasureAsync(gateway);
-        var internet = await MeasureAsync(InternetTarget);
+        var router = gateway is null ? null : await PingSampler.MeasureAsync(gateway, Samples);
+        var internet = await PingSampler.MeasureAsync(InternetTarget, Samples);
         return new PingReport(connection, router, internet);
     }
 
@@ -32,7 +30,6 @@ public sealed class PingTester
 
         foreach (var adapter in candidates)
         {
-
             var gateway = adapter.GetIPProperties().GatewayAddresses
                 .Select(address => address.Address)
                 .FirstOrDefault(address => address.AddressFamily == AddressFamily.InterNetwork && !address.Equals(IPAddress.Any));
@@ -67,44 +64,5 @@ public sealed class PingTester
         {
             return null;
         }
-    }
-
-    private static async Task<PingStats> MeasureAsync(IPAddress target)
-    {
-        using var ping = new Ping();
-        var times = new List<long>();
-        var lost = 0;
-
-        for (var index = 0; index < Samples; index++)
-        {
-            try
-            {
-                var reply = await ping.SendPingAsync(target, TimeoutMilliseconds);
-                if (reply.Status == IPStatus.Success)
-                {
-                    times.Add(reply.RoundtripTime);
-                }
-                else
-                {
-                    lost++;
-                }
-            }
-            catch (PingException)
-            {
-                lost++;
-            }
-
-            await Task.Delay(Interval);
-        }
-
-        var loss = lost * 100.0 / Samples;
-
-        if (times.Count == 0)
-        {
-            return new PingStats(target.ToString(), null, null, loss);
-        }
-
-        var jitter = times.Zip(times.Skip(1), (first, second) => (double)Math.Abs(second - first)).DefaultIfEmpty(0).Average();
-        return new PingStats(target.ToString(), times.Average(), jitter, loss);
     }
 }

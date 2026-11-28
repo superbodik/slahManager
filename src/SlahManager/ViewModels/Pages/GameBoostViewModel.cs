@@ -40,9 +40,11 @@ public sealed class GameBoostViewModel : PageViewModel
         IReadOnlyList<TweakItemViewModel> items,
         RestorePointGuard restorePoints,
         PingTester pingTester,
-        VibranceController vibrance)
+        VibranceController vibrance,
+        RouteCheckViewModel route)
         : base("nav.boost")
     {
+        Route = route;
         _settings = settings;
         _boost = boost;
         _restorePoints = restorePoints;
@@ -113,6 +115,8 @@ public sealed class GameBoostViewModel : PageViewModel
         get => _settings.BoostPauseWifiScan;
         set => ChangeOption(() => _settings.BoostPauseWifiScan = value);
     }
+
+    public RouteCheckViewModel Route { get; }
 
     public bool BoostTraffic
     {
