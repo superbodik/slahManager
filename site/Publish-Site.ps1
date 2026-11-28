@@ -7,6 +7,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+if (-not $Server) {
+    throw 'Pass -Server user@host or set the SLAHMANAGER_SERVER environment variable.'
+}
+
 $stage = Join-Path ([IO.Path]::GetTempPath()) "slahmanager-site-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force $stage | Out-Null
 try {

@@ -27,6 +27,11 @@ try
 
     if (options.Upload)
     {
+        if (options.Server.Length == 0)
+        {
+            throw new ArgumentException("Set --server user@host or the SLAHMANAGER_SERVER environment variable.");
+        }
+
         new RemoteUploader(options).Publish(options.AppPath, version, manifestFile, signatureFile);
         Console.WriteLine($"Published to {options.BaseUrl}/manifest.json");
     }
