@@ -208,12 +208,15 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `README.md` | Run order. |
 | `Get-Iso.ps1` | Downloads the official Windows 11 Pro ISO through Fido. |
 | `Export-Drivers.ps1` | Exports this PC's third-party drivers, skipping VPN adapters. |
-| `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, applies offline registry settings, adds drivers and slahManager, writes the answer file, packs the ISO with Microsoft's oscdimg. |
+| `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, telemetry tasks, legacy components, applies offline registry settings, adds drivers and slahManager, writes the answer file, packs the ISO with Microsoft's oscdimg. |
 | `New-TestVm.ps1` | Creates a Hyper-V generation 2 VM with TPM and Secure Boot to test an ISO. |
 | `New-SlahUsb.ps1` | Installs Ventoy on a USB drive and copies the ISOs with menu names. |
 | `Read-AcerFirmware.ps1` | Read-only dump of the Acer BIOS configuration and NitroSense WMI interfaces, for building the BIOS tab. |
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
+| `lists/tasks-common.txt` | Telemetry scheduled tasks deleted from the image. |
+| `lists/capabilities-common.txt` | Name prefixes of legacy Windows capabilities removed when installed (IE mode, WMP legacy, Math Recognizer, PowerShell ISE, WordPad, Steps Recorder, Fax and Scan). |
+| `lists/features-common.txt` | Optional features disabled with their payload removed (Recall, PowerShell 2.0, Work Folders). |
 | `unattend/slahos.xml` | Answer file: Russian setup, generic Pro install key, all Windows setup screens skipped, local `Player` account with one auto sign-in, updates paused for 7 days, slahManager welcome on first sign-in. |
 
 ## updates
