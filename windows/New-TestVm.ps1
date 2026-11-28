@@ -43,7 +43,7 @@ Set-VMFirmware -VMName $Name -EnableSecureBoot On -SecureBootTemplate MicrosoftW
 $dvd = Add-VMDvdDrive -VMName $Name -Path (Resolve-Path $IsoPath) -Passthru
 Set-VMFirmware -VMName $Name -FirstBootDevice $dvd
 
-$freeGB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB
+$freeGB = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).AvailableMBytes / 1KB
 if ($freeGB -lt $MemoryGB + 0.5) {
     Write-Host ("VM '{0}' is created but not started: it needs {1} GB of free RAM, only {2:N1} GB is free now." -f $Name, $MemoryGB, $freeGB) -ForegroundColor Yellow
     Write-Host 'Close heavy apps (browser, Discord, Telegram, Steam, Spotify, editors) and run:'
