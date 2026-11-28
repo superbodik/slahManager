@@ -8,6 +8,7 @@ using SlahManager.Services.Settings;
 using SlahManager.Services.Tweaks;
 using SlahManager.Services.Tweaks.Executors;
 using SlahManager.Services.Updates;
+using SlahManager.Services.WindowsUpdate;
 
 namespace SlahManager.Services;
 
@@ -54,6 +55,8 @@ public sealed class AppServices
     public required ValveRelayDirectory Relays { get; init; }
 
     public required RouteTracer Tracer { get; init; }
+
+    public required WindowsUpdateClient WindowsUpdate { get; init; }
 
     public static AppServices Create()
     {
@@ -109,7 +112,8 @@ public sealed class AppServices
             Updater = new AppUpdater(http),
             Lifetime = new AppLifetime(),
             Relays = new ValveRelayDirectory(http),
-            Tracer = new RouteTracer()
+            Tracer = new RouteTracer(),
+            WindowsUpdate = new WindowsUpdateClient()
         };
     }
 }

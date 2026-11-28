@@ -205,6 +205,20 @@
                             <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SwitchToggle}" IsChecked="{Binding EnableStartup, Mode=TwoWay}"/>
                         </Grid>
                     </Border>
+
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{loc:Loc welcome.setup.drivers.title}" FontSize="14"/>
+                                <TextBlock Text="{loc:Loc welcome.setup.drivers.description}" Margin="0,4,0,0" Style="{StaticResource BodyText}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource SwitchToggle}" IsChecked="{Binding InstallDrivers, Mode=TwoWay}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Grid>
 

@@ -101,6 +101,7 @@ Data only.
 | `Boost/` | `BoostOptions`, `BoostState`, `GameProcess`, `PowerSettingTarget`, `BoostJournal`, `BoostJournalEntry`, `VibranceJournalEntry`, `TrafficJournal`, `MemoryLists`. |
 | `Display/` | `DisplayVendor`, `VibranceTarget` (raw driver value and percent mapping). |
 | `Network/` | `ConnectionKind`, `PingStats`, `PingReport`, `RelayRegion`, `RegionPing`, `HopZone`, `RouteHop`, `RouteVerdict`, `RouteReport`. |
+| `WindowsUpdate/` | `UpdateKind`, `WindowsUpdateItem` (keeps the COM update for install), `InstallOutcome`, `UpdateFailure`. |
 | `Updates/` | `UpdateManifest` (schema, issue time, app release, patches), `AppRelease` (version, URL, SHA-256, size, notes), `UpdateCheckState`. |
 | `Welcome/` | `WelcomeStep` and `FirstRunPlan`: the welcome wizard steps and the choices it hands to the main window. |
 | `Tweaks/` | `TweakDefinition` (with optional per language `Translations` of `TweakText`), `TweakRequirements`, `TweakCategory`, `RiskLevel`, `Availability`, `TweakResult`, `CategoryDescriptor(s)`. |
@@ -120,6 +121,7 @@ Logic with no UI dependencies.
 | `Display/` | `VibranceController` reads and writes vibrance on every NVIDIA and AMD screen. |
 | `Network/` | `PingTester` measures router and internet latency, jitter and loss on the interface that actually carries traffic. `PingSampler` takes the samples, also per hop with a limited TTL. `ValveRelayDirectory` reads Valve's CS2 relay list and ranks regions by ping. `RouteTracer` finds the hops to a relay, measures each one and classifies it as home, provider or internet. `RouteAnalyzer` decides where loss starts. |
 | `Platform/` | `ElevationService`, `RestorePointService`, `RestorePointGuard`, `ActivationService` (status only), `ProfileDetector`, `PowerProfile` (power API wrapper), `StartupService` (logon task), `ShellService`, `DialogService`, `AppLifetime` (restart request after an update), `AccountService` (renames the preset slahOS `Player` account and sets its password, only when running as that account). |
+| `WindowsUpdate/` | `WindowsUpdateClient`: searches and installs drivers and Windows updates through the Windows Update Agent COM API, classifies failures (service off, offline, not elevated). |
 | `Updates/` | `UpdateSource` (manifest URL, allowed host, public key), `ManifestVerifier` (ECDSA P-256 signature check), `UpdateClient` (fetch, verify, refuse older manifests, cache), `AppUpdater` (download with size and SHA-256 check, swap the running exe, clean up the old one), `UntrustedUpdateException`. |
 | `Settings/` | `SettingsStore` reads and writes `settings.json`. `SettingsService` exposes settings, cleans the custom game list and applies the language. |
 
@@ -136,6 +138,9 @@ Logic with no UI dependencies.
 | `Items/RegionRowViewModel.cs`, `HopRowViewModel.cs` | Rows of the route check. |
 | `Pages/GameBoostViewModel.cs` | Game Boost: live status, options, CS2 vibrance, ping test, custom games, one click input lag and ping fix. |
 | `Pages/TweakPageViewModel.cs` | One tweak category with an applied counter. |
+| `Pages/DriversViewModel.cs` | Drivers page: Windows Update drivers for this PC, graphics driver link, Windows updates. Also installs drivers on first run. |
+| `Pages/UpdateListViewModel.cs` | One searchable and installable list (drivers or Windows updates). |
+| `Items/UpdateRowViewModel.cs` | One update with a selection switch. |
 | `Pages/UpdatesViewModel.cs` | Updates: app version check and install, signed patches shown as tweak rows. |
 | `Pages/SettingsViewModel.cs` | Language, restore point, tray, start with Windows, revert everything this app changed, open logs. |
 | `Items/TweakItemViewModel.cs` | One tweak row: state, busy and error handling, toggle command. |
@@ -152,6 +157,8 @@ Logic with no UI dependencies.
 | `Pages/DashboardPage.xaml` | Overview page. |
 | `Pages/GameBoostPage.xaml` | Game Boost page. |
 | `Pages/TweakPage.xaml` | Generic tweak list page used by every category. |
+| `Pages/DriversPage.xaml` | Drivers page. |
+| `Templates/UpdateListTemplate.xaml` | Layout of one update list. |
 | `Pages/UpdatesPage.xaml` | Updates page. |
 | `Pages/SettingsPage.xaml` | Settings page. |
 | `Templates/TweakRowTemplate.xaml` | Tweak row shared by category pages and the patch list. |

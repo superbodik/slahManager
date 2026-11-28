@@ -100,6 +100,10 @@ public sealed class MainViewModel : LocalizedObject
             }
         }
 
+        var driversPage = new DriversViewModel(_services.WindowsUpdate, _services.Boost, hardware);
+
+        Pages.Add(driversPage);
+
         var updatesPage = new UpdatesViewModel(
             _services.Updates,
             _services.Updater,
@@ -133,11 +137,11 @@ public sealed class MainViewModel : LocalizedObject
 
         if (_firstRun is not null)
         {
-            await RunFirstSetupAsync(_firstRun, dashboard, settingsPage);
+            await RunFirstSetupAsync(_firstRun, dashboard, settingsPage, driversPage);
         }
     }
 
-    private async Task RunFirstSetupAsync(FirstRunPlan plan, DashboardViewModel dashboard, SettingsViewModel settingsPage)
+    private async Task RunFirstSetupAsync(FirstRunPlan plan, DashboardViewModel dashboard, SettingsViewModel settingsPage, DriversViewModel driversPage)
     {
         Infrastructure.Logger.Info($"First run setup started: {plan}");
 
@@ -166,6 +170,11 @@ public sealed class MainViewModel : LocalizedObject
             }
 
             Infrastructure.Logger.Info($"First run startup task: {startup.Success}");
+        }
+
+        if (plan.InstallDrivers)
+        {
+            await driversPage.InstallDriversForThisPcAsync();
         }
 
         Infrastructure.Logger.Info("First run setup finished");

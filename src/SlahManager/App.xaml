@@ -18,6 +18,7 @@
                 <ResourceDictionary Source="Themes/ScrollBars.xaml"/>
                 <ResourceDictionary Source="Themes/WindowControls.xaml"/>
                 <ResourceDictionary Source="Views/Templates/TweakRowTemplate.xaml"/>
+                <ResourceDictionary Source="Views/Templates/UpdateListTemplate.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <DataTemplate DataType="{x:Type pages:DashboardViewModel}">
@@ -28,6 +29,9 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type pages:GameBoostViewModel}">
                 <views:GameBoostPage/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type pages:DriversViewModel}">
+                <views:DriversPage/>
             </DataTemplate>
             <DataTemplate DataType="{x:Type pages:UpdatesViewModel}">
                 <views:UpdatesPage/>

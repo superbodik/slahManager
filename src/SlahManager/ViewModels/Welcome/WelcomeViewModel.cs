@@ -23,6 +23,7 @@ public sealed class WelcomeViewModel : LocalizedObject
     private bool _applyRecommended = true;
     private bool _enableGameBoost = true;
     private bool _enableStartup = true;
+    private bool _installDrivers = true;
 
     public WelcomeViewModel(SettingsService settings, AccountService accounts)
     {
@@ -110,6 +111,12 @@ public sealed class WelcomeViewModel : LocalizedObject
         set => SetProperty(ref _enableStartup, value);
     }
 
+    public bool InstallDrivers
+    {
+        get => _installDrivers;
+        set => SetProperty(ref _installDrivers, value);
+    }
+
     public bool IsEnglish
     {
         get => _settings.Language == AppLanguage.English;
@@ -160,7 +167,7 @@ public sealed class WelcomeViewModel : LocalizedObject
 
         if (IsLast)
         {
-            Completed?.Invoke(this, new FirstRunPlan(ApplyRecommended, EnableGameBoost, EnableStartup));
+            Completed?.Invoke(this, new FirstRunPlan(ApplyRecommended, EnableGameBoost, EnableStartup, InstallDrivers));
             return;
         }
 
