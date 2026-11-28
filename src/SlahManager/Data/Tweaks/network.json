@@ -23,11 +23,11 @@
     "operations": [
       {
         "type": "script",
-        "prelude": "$adapters = @(Get-NetAdapter -Physical | Get-NetAdapterPowerManagement -ErrorAction SilentlyContinue | Where-Object { [string]$_.AllowComputerToTurnOffDevice -ne 'Unsupported' })",
-        "check": "[string](@($adapters | Where-Object { [string]$_.AllowComputerToTurnOffDevice -ne 'Disabled' }).Count -eq 0)",
-        "capture": "$saved = @{}; foreach ($a in $adapters) { $saved[$a.Name] = [string]$a.AllowComputerToTurnOffDevice }; $saved | ConvertTo-Json -Compress",
-        "apply": "foreach ($a in $adapters) { Set-NetAdapterPowerManagement -Name $a.Name -AllowComputerToTurnOffDevice Disabled -NoRestart }",
-        "restore": "$saved = if ($state) { $state | ConvertFrom-Json } else { $null }; foreach ($a in $adapters) { $value = if ($saved -and $saved.($a.Name)) { $saved.($a.Name) } else { 'Enabled' }; Set-NetAdapterPowerManagement -Name $a.Name -AllowComputerToTurnOffDevice $value -NoRestart }"
+        "prelude": "$classRoot = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e972-e325-11ce-bfc1-08002be10318}'; $guids = @(Get-NetAdapter -Physical | ForEach-Object { [string]$_.InterfaceGuid }); $keys = @(Get-ChildItem $classRoot -ErrorAction SilentlyContinue | Where-Object { $guids -contains [string](Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).NetCfgInstanceId }); function Get-Capabilities($key) { (Get-ItemProperty $key.PSPath -ErrorAction SilentlyContinue).PnPCapabilities }",
+        "check": "[string](@($keys | Where-Object { ([int](Get-Capabilities $_) -band 24) -ne 24 }).Count -eq 0)",
+        "capture": "$saved = @{}; foreach ($k in $keys) { $saved[$k.PSChildName] = Get-Capabilities $k }; $saved | ConvertTo-Json -Compress",
+        "apply": "foreach ($k in $keys) { Set-ItemProperty $k.PSPath -Name PnPCapabilities -Type DWord -Value ([int](Get-Capabilities $k) -bor 24) }",
+        "restore": "$saved = if ($state) { $state | ConvertFrom-Json } else { $null }; foreach ($k in $keys) { $value = if ($saved) { $saved.($k.PSChildName) } else { $null }; if ($null -eq $value) { Remove-ItemProperty $k.PSPath -Name PnPCapabilities -ErrorAction SilentlyContinue } else { Set-ItemProperty $k.PSPath -Name PnPCapabilities -Type DWord -Value ([int]$value) } }"
       }
     ]
   },
