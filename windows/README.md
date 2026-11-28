@@ -23,7 +23,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\Export-Drivers.ps1
 ```
 
-Драйверы VPN (Radmin, VeePN и подобные) пропускаются.
+Драйверы VPN-адаптеров пропускаются.
 
 ## 3. Собрать образы
 
