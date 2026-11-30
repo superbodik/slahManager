@@ -4,6 +4,7 @@ use slah_core::presets::Preset;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use crate::context::AppContext;
+use crate::tweak_checks;
 use crate::{AppWindow, PresetCard};
 
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
@@ -18,15 +19,79 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
         let Some(preset) = context.presets().iter().find(|preset| preset.id == id.as_str()).cloned() else {
             return;
         };
-
-        apply_settings(&context, &preset);
-        let name = preset.text(&context.text()).map(|entry| entry.name.clone()).unwrap_or_default();
-        ui.set_preset_status(context.text().format("preset.applied.settings", &[&name]).into());
-        show(&ui, &context);
+        run(&ui, &context, preset);
     });
 }
 
-fn apply_settings(context: &AppContext, preset: &Preset) {
+fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
+    let text = context.text();
+    let name = preset.text(&text).map(|entry| entry.name.clone()).unwrap_or_default();
+    let shared = context.shared();
+    let restore_point = context.settings().create_restore_point;
+
+    save_settings(context, &preset);
+    show(ui, context);
+    ui.set_busy(true);
+
+    let pending: Vec<String> = preset
+        .tweaks
+        .iter()
+        .filter(|id| shared.is_available(id) && !shared.state(id).applied && !shared.state(id).busy)
+        .cloned()
+        .collect();
+
+    let names: std::collections::HashMap<String, String> = pending
+        .iter()
+        .filter_map(|id| shared.catalog.find(id).map(|tweak| (id.clone(), tweak.display_name(&text))))
+        .collect();
+    let progress_template = text.get("preset.progress");
+    let done_template = text.get("preset.done");
+    let nothing = text.format("preset.nothing", &[&name]);
+    let weak = ui.as_weak();
+    drop(text);
+
+    if pending.is_empty() {
+        ui.set_busy(false);
+        ui.set_preset_status(nothing.into());
+        return;
+    }
+
+    std::thread::spawn(move || {
+        shared.restore_point.ensure(restore_point);
+        let total = pending.len();
+        let mut failed = 0;
+
+        for (index, id) in pending.iter().enumerate() {
+            let Some(tweak) = shared.catalog.find(id).cloned() else {
+                continue;
+            };
+            let message = progress_template.replace("{0}", &(index + 1).to_string()).replace("{1}", &total.to_string()).replace("{2}", names.get(id).map(String::as_str).unwrap_or(id));
+            let _ = weak.upgrade_in_event_loop(move |ui| ui.set_preset_status(message.into()));
+
+            shared.update(id, |state| state.busy = true);
+            tweak_checks::refresh(&weak);
+            let result = shared.engine.apply(&tweak);
+            let applied = shared.engine.is_applied(&tweak);
+            if result.is_err() || !applied {
+                failed += 1;
+            }
+            shared.update(id, |state| {
+                state.busy = false;
+                state.applied = applied;
+                state.error = result.err().unwrap_or_default();
+            });
+            tweak_checks::refresh(&weak);
+        }
+
+        let summary = done_template.replace("{0}", &name).replace("{1}", &(total - failed).to_string()).replace("{2}", &failed.to_string());
+        let _ = weak.upgrade_in_event_loop(move |ui| {
+            ui.set_busy(false);
+            ui.set_preset_status(summary.into());
+        });
+    });
+}
+
+fn save_settings(context: &AppContext, preset: &Preset) {
     context.update_settings(|settings| {
         settings.active_preset = Some(preset.id.clone());
         if let Some(boost) = &preset.boost {

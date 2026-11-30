@@ -11,6 +11,8 @@ use crate::{AppWindow, SpecRow};
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
     let weak = ui.as_weak();
     let slot = context.hardware_slot();
+    let shared = context.shared();
+    let checks_ui = ui.as_weak();
     let russian = context.text().language() == Language::Russian;
 
     std::thread::spawn(move || {
@@ -18,6 +20,7 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
         if let Ok(mut stored) = slot.lock() {
             *stored = Some(profile.clone());
         }
+        crate::tweak_checks::start(shared, &profile, checks_ui);
 
         let _ = slint::invoke_from_event_loop(move || {
             let Some(ui) = weak.upgrade() else {

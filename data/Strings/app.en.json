@@ -37,5 +37,7 @@
   "wip.title": "Moving to the new version",
   "wip.text": "This section already works in the current slahManager and will appear here soon.",
   "applied.count": "{0} of {1}",
-  "preset.applied.settings": "Preset “{0}”: boost options saved. Its tweaks will be applied once the tweak engine moves to this version."
+  "preset.progress": "Applying {0} of {1} · {2}",
+  "preset.done": "Preset “{0}” applied: {1} tweaks, {2} errors. Boost options saved.",
+  "preset.nothing": "Preset “{0}”: all of its tweaks are already on. Boost options saved."
 }

@@ -2,7 +2,8 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use super::{Category, LocalizedText, Risk};
+use super::operations::Operation;
+use super::{Category, LocalizedText, Requirements, Risk};
 use crate::localization::Localizer;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -24,9 +25,9 @@ pub struct TweakDefinition {
     #[serde(default)]
     pub profiles: Vec<String>,
     #[serde(default)]
-    pub requirements: serde_json::Value,
+    pub requirements: Requirements,
     #[serde(default)]
-    pub operations: Vec<serde_json::Value>,
+    pub operations: Vec<Operation>,
     #[serde(default)]
     pub translations: HashMap<String, LocalizedText>,
 }

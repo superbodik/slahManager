@@ -6,9 +6,11 @@ mod frame;
 mod optimization;
 mod overview;
 mod presets;
+mod shared;
 mod strings;
 mod system;
 mod telemetry;
+mod tweak_checks;
 
 slint::include_modules!();
 

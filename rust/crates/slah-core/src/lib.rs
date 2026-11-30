@@ -1,5 +1,8 @@
+pub mod backup;
+pub mod clock;
 pub mod hardware;
 pub mod localization;
+pub mod log;
 pub mod paths;
 pub mod presets;
 pub mod settings;

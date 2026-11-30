@@ -19,3 +19,7 @@ pub fn settings_file() -> PathBuf {
 pub fn logs_folder() -> PathBuf {
     data_root().join("logs")
 }
+
+pub fn backups_folder() -> PathBuf {
+    data_root().join("backups")
+}

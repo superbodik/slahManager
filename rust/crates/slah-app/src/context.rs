@@ -8,12 +8,15 @@ use slah_core::settings::Settings;
 use slah_core::tweaks::Catalog;
 use slah_windows::system_language;
 
+use crate::shared::Shared;
+
 pub struct AppContext {
     settings: RefCell<Settings>,
     text: RefCell<Localizer>,
-    catalog: Catalog,
     presets: Vec<Preset>,
     hardware: Arc<Mutex<Option<HardwareProfile>>>,
+    shared: Arc<Shared>,
+    optimization_tab: RefCell<usize>,
 }
 
 impl AppContext {
@@ -24,9 +27,10 @@ impl AppContext {
         Self {
             settings: RefCell::new(settings),
             text: RefCell::new(text),
-            catalog: Catalog::load(),
             presets: presets::load(),
             hardware: Arc::new(Mutex::new(None)),
+            shared: Arc::new(Shared::new()),
+            optimization_tab: RefCell::new(0),
         }
     }
 
@@ -45,7 +49,11 @@ impl AppContext {
     }
 
     pub fn catalog(&self) -> &Catalog {
-        &self.catalog
+        &self.shared.catalog
+    }
+
+    pub fn shared(&self) -> Arc<Shared> {
+        self.shared.clone()
     }
 
     pub fn presets(&self) -> &[Preset] {
@@ -54,5 +62,13 @@ impl AppContext {
 
     pub fn hardware_slot(&self) -> Arc<Mutex<Option<HardwareProfile>>> {
         self.hardware.clone()
+    }
+
+    pub fn optimization_tab(&self) -> usize {
+        *self.optimization_tab.borrow()
+    }
+
+    pub fn set_optimization_tab(&self, index: usize) {
+        *self.optimization_tab.borrow_mut() = index;
     }
 }

@@ -8,6 +8,9 @@ license.workspace = true
 slah-core.workspace = true
 serde.workspace = true
 wmi.workspace = true
+winreg = "0.56"
+base64 = "0.23"
+serde_json.workspace = true
 
 [dependencies.windows]
 workspace = true
@@ -16,6 +19,8 @@ features = [
     "Win32_Globalization",
     "Win32_Security",
     "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Memory",
     "Win32_System_SystemInformation",
     "Win32_System_Threading",
     "Win32_Graphics_Dwm",

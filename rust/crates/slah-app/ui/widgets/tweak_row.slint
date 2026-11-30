@@ -8,7 +8,7 @@ export component TweakRowView inherits Rectangle {
     in property <TweakRow> tweak;
     callback toggled(string);
 
-    opacity: root.tweak.available ? 1 : 0.45;
+    opacity: root.tweak.available ? 1 : 0.5;
 
     VerticalLayout {
         HorizontalLayout {
@@ -43,6 +43,22 @@ export component TweakRowView inherits Rectangle {
 
                     if root.tweak.permanent: Label { text: Strings.tag-permanent; }
                 }
+
+                if root.tweak.note != "": Text {
+                    text: root.tweak.note;
+                    font-family: Theme.mono-font;
+                    font-size: 11px;
+                    color: root.tweak.note-is-error ? Theme.danger : Theme.text-muted;
+                    wrap: word-wrap;
+                }
+            }
+
+            if root.tweak.status != "": Text {
+                text: root.tweak.status;
+                font-family: Theme.mono-font;
+                font-size: 11px;
+                color: Theme.text-muted;
+                vertical-alignment: center;
             }
 
             Switch {
