@@ -1,0 +1,49 @@
+import { Theme } from "../theme.slint";
+
+export component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <string> badge;
+    in property <bool> selected;
+    callback clicked();
+
+    height: 40px;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+    background: root.selected ? Theme.surface : (area.has-hover ? #0d0d0d : transparent);
+
+    Rectangle {
+        x: 0;
+        width: 2px;
+        height: 18px;
+        background: root.selected ? Theme.accent : transparent;
+    }
+
+    HorizontalLayout {
+        padding-left: 28px;
+        padding-right: 22px;
+
+        Text {
+            text: root.text;
+            font-family: Theme.ui-font;
+            font-size: 13.5px;
+            color: root.selected ? Theme.text : (area.has-hover ? Theme.text : Theme.text-secondary);
+            vertical-alignment: center;
+        }
+
+        Text {
+            text: root.badge;
+            font-family: Theme.mono-font;
+            font-size: 11px;
+            color: Theme.text-muted;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+    }
+
+    area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

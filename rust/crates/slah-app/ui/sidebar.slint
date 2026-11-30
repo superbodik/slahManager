@@ -1,0 +1,159 @@
+import { Theme } from "theme.slint";
+import { Strings } from "strings.slint";
+import { StatusInfo } from "models.slint";
+import { NavItem } from "widgets/nav_item.slint";
+import { Label } from "widgets/label.slint";
+
+component StatusLine inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 10px;
+    height: 16px;
+
+    Text {
+        text: root.name;
+        width: 34px;
+        font-family: Theme.mono-font;
+        font-size: 11px;
+        color: Theme.text-muted;
+    }
+
+    Text {
+        text: root.value;
+        font-family: Theme.mono-font;
+        font-size: 11px;
+        color: Theme.text-secondary;
+    }
+}
+
+export component Sidebar inherits Rectangle {
+    in property <string> version;
+    in property <int> current;
+    in property <string> boost-badge;
+    in property <StatusInfo> status;
+    callback navigate(int);
+
+    width: 232px;
+    background: Theme.sidebar;
+
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        background: Theme.line;
+    }
+
+    VerticalLayout {
+        padding-top: 26px;
+        padding-bottom: 24px;
+
+        HorizontalLayout {
+            padding-left: 28px;
+            padding-right: 22px;
+            padding-bottom: 30px;
+            spacing: 10px;
+
+            Text {
+                text: "slahManager";
+                font-family: Theme.mono-font;
+                font-size: 13px;
+                font-weight: 600;
+                color: Theme.text;
+                vertical-alignment: bottom;
+            }
+
+            Text {
+                text: root.version;
+                font-family: Theme.mono-font;
+                font-size: 11px;
+                color: Theme.text-muted;
+                vertical-alignment: bottom;
+            }
+        }
+
+        NavItem {
+            text: Strings.nav-overview;
+            selected: root.current == 0;
+            clicked => { root.navigate(0); }
+        }
+
+        NavItem {
+            text: Strings.nav-boost;
+            badge: root.boost-badge;
+            selected: root.current == 1;
+            clicked => { root.navigate(1); }
+        }
+
+        NavItem {
+            text: Strings.nav-optimization;
+            selected: root.current == 2;
+            clicked => { root.navigate(2); }
+        }
+
+        NavItem {
+            text: Strings.nav-system;
+            selected: root.current == 3;
+            clicked => { root.navigate(3); }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        VerticalLayout {
+            padding-left: 28px;
+            padding-right: 22px;
+            spacing: 7px;
+            vertical-stretch: 0;
+            alignment: end;
+
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+
+            Rectangle { height: 12px; }
+            Label {
+                text: Strings.status-label;
+            }
+
+            StatusLine {
+                name: Strings.status-cpu;
+                value: root.status.cpu;
+            }
+
+            StatusLine {
+                name: Strings.status-gpu;
+                value: root.status.gpu;
+            }
+
+            StatusLine {
+                name: Strings.status-ram;
+                value: root.status.ram;
+            }
+
+            HorizontalLayout {
+                padding-top: 6px;
+                spacing: 8px;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 3px;
+                    background: root.status.boost-active ? Theme.positive : Theme.text-muted;
+                }
+
+                Text {
+                    text: root.status.boost;
+                    font-family: Theme.ui-font;
+                    font-size: 12px;
+                    color: root.status.boost-active ? Theme.text : Theme.text-secondary;
+                }
+            }
+
+            Rectangle { height: 4px; }
+            Label {
+                text: root.status.privilege;
+            }
+        }
+    }
+}

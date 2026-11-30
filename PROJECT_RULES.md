@@ -84,3 +84,11 @@ Boost while a game is open. These rules apply to every change made in this repos
 - Never mention the AI assistant or its tooling anywhere in the repository: code, docs, commit messages, metadata,
   file names.
 - Keep `PROJECT_MAP.md` in sync whenever files or folders are added, moved or removed.
+
+## Rust version
+
+- slahManager is being rewritten in Rust in `rust/`: `slah-core` (models, data, settings, localization), `slah-windows` (everything that talks to Windows), `slah-app` (Slint UI).
+- The C# version in `src/` keeps shipping until the Rust version reaches the same features. New features go to Rust first.
+- Shared data lives in `data/` and is read by both versions: tweaks, presets, strings. UI strings that only the Rust version uses live in `data/Strings/app.*.json`.
+- The same code rules apply: no comments, one type per file, Windows calls only in `slah-windows`.
+- UI: Slint with the same palette as `Themes/Colors.xaml`, defined once in `ui/theme.slint`. Every interactive element sets an accessible role and label.

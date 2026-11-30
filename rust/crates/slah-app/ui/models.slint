@@ -1,0 +1,52 @@
+export struct PresetCard {
+    id: string,
+    name: string,
+    tag: string,
+    description: string,
+    detail: string,
+    active: bool,
+}
+
+export struct TweakRow {
+    id: string,
+    name: string,
+    description: string,
+    risk: string,
+    risk-level: int,
+    applied: bool,
+    available: bool,
+    busy: bool,
+    restart: bool,
+    permanent: bool,
+}
+
+export struct TabItem {
+    title: string,
+    badge: string,
+}
+
+export struct SpecRow {
+    name: string,
+    value: string,
+}
+
+export struct StatusInfo {
+    cpu: string,
+    gpu: string,
+    ram: string,
+    boost: string,
+    boost-active: bool,
+    privilege: string,
+}
+
+export struct MetricSet {
+    cpu-load: string,
+    cpu-temperature: string,
+    cpu-fan: string,
+    memory: string,
+    gpu-load: string,
+    gpu-temperature: string,
+    gpu-fan: string,
+    gpu-power: string,
+    power: string,
+}

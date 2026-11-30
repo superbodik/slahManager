@@ -1,0 +1,74 @@
+import { Theme } from "../theme.slint";
+import { TabItem } from "../models.slint";
+
+component Tab inherits Rectangle {
+    in property <string> title;
+    in property <string> badge;
+    in property <bool> selected;
+    callback clicked();
+
+    height: 40px;
+    accessible-role: tab;
+    accessible-label: root.title;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+    min-width: row.preferred-width + 28px;
+
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+
+        Text {
+            text: root.title;
+            font-family: Theme.ui-font;
+            font-size: 13px;
+            color: root.selected ? Theme.text : (area.has-hover ? Theme.text : Theme.text-secondary);
+            vertical-alignment: center;
+        }
+
+        if root.badge != "": Text {
+            text: root.badge;
+            font-family: Theme.mono-font;
+            font-size: 10.5px;
+            color: Theme.text-muted;
+            vertical-alignment: center;
+        }
+    }
+
+    Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        background: root.selected ? Theme.accent : transparent;
+    }
+
+    area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component TabBar inherits Rectangle {
+    in property <[TabItem]> tabs;
+    in property <int> current;
+    callback selected(int);
+
+    height: 41px;
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        spacing: 4px;
+
+        for tab[index] in root.tabs: Tab {
+            title: tab.title;
+            badge: tab.badge;
+            selected: index == root.current;
+            clicked => { root.selected(index); }
+        }
+    }
+}

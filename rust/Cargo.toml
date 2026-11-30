@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/slah-core", "crates/slah-windows", "crates/slah-app"]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+slah-core = { path = "crates/slah-core" }
+slah-windows = { path = "crates/slah-windows" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+slint = "1.19"
+slint-build = "1.19"
+windows = "0.62"
+wmi = "0.18"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -12,6 +12,8 @@ slahManager/
 ├── windows/                   slahOS: Windows image build analysis and scripts
 ├── updates/                   update patches and the signing key generator
 ├── site/                      slahmanager.pp.ua static website
+├── data/                      tweaks, presets and strings shared by both versions
+├── rust/                      Rust rewrite (Slint UI)
 ├── tools/UpdatePublisher/     signs the update manifest and uploads it to the server
 └── src/SlahManager/
     ├── SlahManager.csproj
@@ -251,3 +253,22 @@ Static website served by nginx at `https://slahmanager.pp.ua` from `/var/www/sla
 | `assets/site.js` | Reads `/updates/manifest.json` to show the current version and size and to point download buttons at the latest exe. Falls back to GitHub releases. |
 | `assets/*.png` | Real app screenshots (no machine name, no administrator notice) and the link preview image. |
 | `Publish-Site.ps1` | Uploads the site over SSH to the server in `SLAHMANAGER_SERVER` and swaps it in place without touching `/updates`. |
+
+## data
+
+| Path | Purpose |
+| --- | --- |
+| `Tweaks/*.json` | Tweak definitions per category. |
+| `Presets/presets.json` | Presets on the overview: tweak ids, boost options, Acer cooling mode, texts in both languages. |
+| `Strings/en.json`, `ru.json` | Strings of both versions. |
+| `Strings/app.en.json`, `app.ru.json` | Strings used only by the Rust version. |
+
+## rust
+
+| Path | Purpose |
+| --- | --- |
+| `Cargo.toml` | Workspace with shared dependency versions and the release profile. |
+| `crates/slah-core/` | `paths`, `settings` (same `settings.json` as the C# version), `localization` (`Language`, `Localizer` over the shared string tables), `hardware` (profile types), `telemetry`, `tweaks` (`Catalog`, `TweakDefinition`, `Category`, `Risk`, `LocalizedText`), `presets` (`Preset`, `BoostPreset`). |
+| `crates/slah-windows/` | `elevation`, `system_language`, `process` (hidden console runs), `hardware` (WMI scan with one file per WMI row and vendor and storage classification), `telemetry` (`TelemetryReader`: CPU load, memory, power, `nvidia_smi`), `window_theme` (dark title bar). |
+| `crates/slah-app/src/` | `main` wires everything. `context` holds settings, strings, catalog and presets. `overview`, `presets`, `optimization`, `system`, `telemetry` fill the UI and handle its callbacks. `frame` darkens the window frame. `strings` pushes texts into the UI. |
+| `crates/slah-app/ui/` | `app.slint` window, `theme.slint`, `strings.slint`, `models.slint`, `sidebar.slint` with the live status panel, `pages/` (overview with presets, boost, optimization tabs, system tabs with live hardware), `widgets/` (nav item, tab bar, switch, button, preset card, tweak row, metric cell, labels), `assets/icon.png`. |

@@ -1,0 +1,101 @@
+import { Theme } from "theme.slint";
+import { Strings } from "strings.slint";
+import { MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow } from "models.slint";
+import { Sidebar } from "sidebar.slint";
+import { OverviewPage } from "pages/overview.slint";
+import { BoostPage } from "pages/boost.slint";
+import { OptimizationPage } from "pages/optimization.slint";
+import { SystemPage } from "pages/system.slint";
+
+export { Strings, MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow }
+
+export component AppWindow inherits Window {
+    in property <string> version;
+    in-out property <int> current-page: 0;
+    in property <StatusInfo> status;
+    in property <string> boost-badge;
+
+    in property <string> overview-subtitle;
+    in property <[PresetCard]> presets;
+    in property <[SpecRow]> specs;
+    in property <bool> busy;
+    in property <string> preset-status;
+
+    in property <[TabItem]> optimization-tabs;
+    in-out property <int> optimization-tab: 0;
+    in property <string> optimization-description;
+    in property <[TweakRow]> tweaks;
+
+    in property <[TabItem]> system-tabs;
+    in-out property <int> system-tab: 0;
+    in property <string> cpu-name;
+    in property <string> gpu-name;
+    in property <MetricSet> metrics;
+
+    callback page-changed(int);
+    callback apply-preset(string);
+    callback optimization-tab-changed(int);
+    callback toggle-tweak(string);
+    callback system-tab-changed(int);
+
+    title: "slahManager";
+    icon: @image-url("assets/icon.png");
+    preferred-width: 1180px;
+    preferred-height: 760px;
+    min-width: 980px;
+    min-height: 640px;
+    background: Theme.background;
+    default-font-family: Theme.ui-font;
+
+    HorizontalLayout {
+        Sidebar {
+            version: root.version;
+            current: root.current-page;
+            status: root.status;
+            boost-badge: root.boost-badge;
+            navigate(index) => {
+                root.current-page = index;
+                root.page-changed(index);
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+
+            if root.current-page == 0: OverviewPage {
+                subtitle: root.overview-subtitle;
+                presets: root.presets;
+                specs: root.specs;
+                busy: root.busy;
+                preset-status: root.preset-status;
+                apply-preset(id) => { root.apply-preset(id); }
+            }
+
+            if root.current-page == 1: BoostPage { }
+
+            if root.current-page == 2: OptimizationPage {
+                tabs: root.optimization-tabs;
+                current-tab: root.optimization-tab;
+                tab-description: root.optimization-description;
+                tweaks: root.tweaks;
+                select-tab(index) => {
+                    root.optimization-tab = index;
+                    root.optimization-tab-changed(index);
+                }
+                toggle-tweak(id) => { root.toggle-tweak(id); }
+            }
+
+            if root.current-page == 3: SystemPage {
+                tabs: root.system-tabs;
+                current-tab: root.system-tab;
+                cpu-name: root.cpu-name;
+                gpu-name: root.gpu-name;
+                metrics: root.metrics;
+                select-tab(index) => {
+                    root.system-tab = index;
+                    root.system-tab-changed(index);
+                }
+            }
+        }
+    }
+}

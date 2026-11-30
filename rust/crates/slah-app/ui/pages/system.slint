@@ -1,0 +1,50 @@
+import { ScrollView } from "std-widgets.slint";
+import { Strings } from "../strings.slint";
+import { MetricSet, TabItem } from "../models.slint";
+import { TabBar } from "../widgets/tab_bar.slint";
+import { PageHeader } from "page_header.slint";
+import { HardwareTab } from "hardware_tab.slint";
+import { Placeholder } from "placeholder.slint";
+
+export component SystemPage inherits Rectangle {
+    in property <[TabItem]> tabs;
+    in property <int> current-tab;
+    in property <string> cpu-name;
+    in property <string> gpu-name;
+    in property <MetricSet> metrics;
+    callback select-tab(int);
+
+    VerticalLayout {
+        padding-left: 48px;
+        padding-right: 48px;
+        padding-top: 40px;
+
+        PageHeader {
+            title: Strings.system-title;
+            subtitle: Strings.system-subtitle;
+            padding-bottom: 24px;
+        }
+
+        TabBar {
+            tabs: root.tabs;
+            current: root.current-tab;
+            selected(index) => { root.select-tab(index); }
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                padding-bottom: 48px;
+
+                if root.current-tab == 0: HardwareTab {
+                    cpu-name: root.cpu-name;
+                    gpu-name: root.gpu-name;
+                    metrics: root.metrics;
+                }
+
+                if root.current-tab != 0: Placeholder { }
+            }
+        }
+    }
+}

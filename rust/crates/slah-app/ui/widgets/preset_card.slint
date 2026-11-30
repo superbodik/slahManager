@@ -1,0 +1,69 @@
+import { Theme } from "../theme.slint";
+import { PresetCard } from "../models.slint";
+import { Button } from "button.slint";
+import { Label, Body } from "label.slint";
+
+export component PresetCardView inherits Rectangle {
+    in property <PresetCard> preset;
+    in property <string> apply-text;
+    in property <string> active-text;
+    in property <bool> busy;
+    callback apply(string);
+
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.preset.active ? Theme.accent : (area.has-hover ? Theme.line-hover : Theme.line-strong);
+    background: area.has-hover ? #0f0f0f : Theme.background;
+    min-height: 196px;
+
+    area := TouchArea { }
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 0px;
+
+        Label { text: root.preset.tag; }
+
+        Rectangle { height: 10px; }
+        Text {
+            text: root.preset.name;
+            font-family: Theme.ui-font;
+            font-size: 17px;
+            font-weight: 600;
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+
+        Rectangle { height: 8px; }
+        Body {
+            text: root.preset.description;
+            font-size: 12px;
+            vertical-stretch: 1;
+        }
+
+        HorizontalLayout {
+            padding-top: 16px;
+            alignment: space-between;
+
+            Label {
+                text: root.preset.detail;
+                vertical-alignment: center;
+            }
+
+            if !root.preset.active: Button {
+                text: root.apply-text;
+                primary: false;
+                enabled: !root.busy;
+                clicked => { root.apply(root.preset.id); }
+            }
+
+            if root.preset.active: Text {
+                text: root.active-text;
+                font-family: Theme.mono-font;
+                font-size: 11px;
+                color: Theme.positive;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

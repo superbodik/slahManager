@@ -1,0 +1,28 @@
+import { Theme } from "../theme.slint";
+
+export component Label inherits Text {
+    font-family: Theme.mono-font;
+    font-size: 10.5px;
+    letter-spacing: 0.6px;
+    color: Theme.text-muted;
+}
+
+export component Body inherits Text {
+    font-family: Theme.ui-font;
+    font-size: 12.5px;
+    color: Theme.text-secondary;
+    wrap: word-wrap;
+}
+
+export component Heading inherits Text {
+    font-family: Theme.display-font;
+    font-size: 30px;
+    font-weight: 300;
+    color: Theme.text;
+}
+
+export component Mono inherits Text {
+    font-family: Theme.mono-font;
+    font-size: 11.5px;
+    color: Theme.text-secondary;
+}

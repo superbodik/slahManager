@@ -1,0 +1,19 @@
+import { Theme } from "../theme.slint";
+import { Heading } from "../widgets/label.slint";
+
+export component PageHeader inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+
+    spacing: 8px;
+
+    Heading { text: root.title; }
+
+    if root.subtitle != "": Text {
+        text: root.subtitle;
+        font-family: Theme.ui-font;
+        font-size: 13px;
+        color: Theme.text-secondary;
+        wrap: word-wrap;
+    }
+}

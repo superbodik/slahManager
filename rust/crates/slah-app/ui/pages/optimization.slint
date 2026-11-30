@@ -1,0 +1,54 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { TabItem, TweakRow } from "../models.slint";
+import { TabBar } from "../widgets/tab_bar.slint";
+import { TweakRowView } from "../widgets/tweak_row.slint";
+import { Body } from "../widgets/label.slint";
+import { PageHeader } from "page_header.slint";
+
+export component OptimizationPage inherits Rectangle {
+    in property <[TabItem]> tabs;
+    in property <int> current-tab;
+    in property <string> tab-description;
+    in property <[TweakRow]> tweaks;
+    callback select-tab(int);
+    callback toggle-tweak(string);
+
+    VerticalLayout {
+        padding-left: 48px;
+        padding-right: 48px;
+        padding-top: 40px;
+
+        PageHeader {
+            title: Strings.optimization-title;
+            subtitle: Strings.optimization-subtitle;
+            padding-bottom: 24px;
+        }
+
+        TabBar {
+            tabs: root.tabs;
+            current: root.current-tab;
+            selected(index) => { root.select-tab(index); }
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                padding-bottom: 48px;
+
+                Rectangle { height: 18px; }
+                Body {
+                    text: root.tab-description;
+                }
+                Rectangle { height: 6px; }
+
+                for tweak in root.tweaks: TweakRowView {
+                    tweak: tweak;
+                    toggled(id) => { root.toggle-tweak(id); }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,79 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { MetricSet } from "../models.slint";
+import { MetricCell } from "../widgets/metric_cell.slint";
+import { Label, Mono } from "../widgets/label.slint";
+
+component MetricRow inherits VerticalLayout {
+    in property <string> title;
+    in property <string> name;
+    in property <string> first;
+    in property <string> first-value;
+    in property <string> second;
+    in property <string> second-value;
+    in property <string> third;
+    in property <string> third-value;
+    in property <string> fourth;
+    in property <string> fourth-value;
+
+    spacing: 6px;
+    alignment: start;
+
+    Label { text: root.title; }
+    Mono { text: root.name; }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    HorizontalLayout {
+        MetricCell { title: root.first; value: root.first-value; horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; }
+        MetricCell { title: root.second; value: root.second-value; horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; }
+        MetricCell { title: root.third; value: root.third-value; horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; }
+        MetricCell { title: root.fourth; value: root.fourth-value; horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+export component HardwareTab inherits VerticalLayout {
+    in property <string> cpu-name;
+    in property <string> gpu-name;
+    in property <MetricSet> metrics;
+
+    padding-top: 26px;
+    spacing: 30px;
+    alignment: start;
+
+    MetricRow {
+        title: Strings.hardware-cpu;
+        name: root.cpu-name;
+        first: Strings.metric-load;
+        first-value: root.metrics.cpu-load;
+        second: Strings.metric-temperature;
+        second-value: root.metrics.cpu-temperature;
+        third: Strings.metric-fan;
+        third-value: root.metrics.cpu-fan;
+        fourth: Strings.metric-memory;
+        fourth-value: root.metrics.memory;
+    }
+
+    MetricRow {
+        title: Strings.hardware-gpu;
+        name: root.gpu-name;
+        first: Strings.metric-load;
+        first-value: root.metrics.gpu-load;
+        second: Strings.metric-temperature;
+        second-value: root.metrics.gpu-temperature;
+        third: Strings.metric-fan;
+        third-value: root.metrics.gpu-fan;
+        fourth: Strings.metric-power;
+        fourth-value: root.metrics.gpu-power;
+    }
+
+    Label { text: root.metrics.power; }
+}

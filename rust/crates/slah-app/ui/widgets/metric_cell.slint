@@ -1,0 +1,23 @@
+import { Theme } from "../theme.slint";
+import { Label } from "label.slint";
+
+export component MetricCell inherits Rectangle {
+    in property <string> title;
+    in property <string> value;
+
+    VerticalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 8px;
+
+        Label { text: root.title; }
+
+        Text {
+            text: root.value;
+            font-family: Theme.display-font;
+            font-size: 28px;
+            font-weight: 300;
+            color: Theme.text;
+        }
+    }
+}

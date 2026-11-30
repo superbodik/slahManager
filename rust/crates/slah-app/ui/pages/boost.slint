@@ -1,0 +1,16 @@
+import { Strings } from "../strings.slint";
+import { PageHeader } from "page_header.slint";
+import { Placeholder } from "placeholder.slint";
+
+export component BoostPage inherits Rectangle {
+    VerticalLayout {
+        padding-left: 48px;
+        padding-right: 48px;
+        padding-top: 40px;
+        alignment: start;
+
+        PageHeader { title: Strings.boost-title; }
+
+        Placeholder { }
+    }
+}

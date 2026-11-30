@@ -1,0 +1,40 @@
+import { Theme } from "../theme.slint";
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: 34px;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    min-width: label.preferred-width + 36px;
+    border-radius: 4px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: area.has-hover && root.enabled ? Theme.line-hover : Theme.line-strong;
+    background: !root.enabled ? Theme.surface-hover
+        : root.primary ? (area.pressed ? #c8c8c8 : area.has-hover ? Theme.accent-hover : Theme.accent)
+        : (area.has-hover ? Theme.surface : transparent);
+
+    label := Text {
+        text: root.text;
+        font-family: Theme.ui-font;
+        font-size: 12.5px;
+        font-weight: root.primary ? 600 : 400;
+        color: !root.enabled ? Theme.text-muted : root.primary ? Theme.on-accent : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    area := TouchArea {
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.clicked();
+            }
+        }
+    }
+}

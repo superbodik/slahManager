@@ -1,0 +1,38 @@
+import { Theme } from "../theme.slint";
+
+export component Switch inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled();
+
+    width: 38px;
+    accessible-role: switch;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.toggled(); } }
+    height: 20px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: root.checked ? Theme.accent : (area.has-hover && root.enabled ? Theme.line-hover : Theme.line-strong);
+    background: root.checked ? Theme.accent : transparent;
+    opacity: root.enabled ? 1 : 0.4;
+
+    thumb := Rectangle {
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        y: (parent.height - self.height) / 2;
+        x: root.checked ? parent.width - self.width - 4px : 4px;
+        background: root.checked ? Theme.on-accent : Theme.text-secondary;
+        animate x { duration: 140ms; easing: ease-out; }
+    }
+
+    area := TouchArea {
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            if (root.enabled) {
+                root.toggled();
+            }
+        }
+    }
+}

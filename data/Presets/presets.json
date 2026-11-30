@@ -1,0 +1,95 @@
+[
+  {
+    "id": "competitive",
+    "tag": "CS2 · VALORANT · APEX",
+    "tweaks": [
+      "gaming.game-mode", "gaming.disable-game-capture", "gaming.multimedia-scheduler", "gaming.system-responsiveness",
+      "gaming.network-throttling", "gaming.pointer-precision", "gaming.foreground-boost", "gaming.gpu-scheduling",
+      "gaming.performance-power-plan", "input.timer-resolution", "input.accessibility-popups", "input.windowed-optimizations",
+      "input.usb-selective-suspend", "input.pcie-link-state", "input.core-parking", "input.cpu-full-speed",
+      "network.wifi-power-saving", "network.adapter-sleep", "network.ethernet-latency", "network.delivery-optimization",
+      "performance.background-apps", "performance.startup-delay"
+    ],
+    "boost": { "enabled": true, "timerResolution": true, "processPriority": true, "cpuPower": true, "pauseWifiScan": true, "limitTraffic": true, "cleanMemory": true, "cs2Vibrance": true },
+    "thermalProfile": "turbo",
+    "translations": {
+      "en": { "name": "Competitive shooter", "description": "Lowest input lag and a steady ping. Everything for CS2, Valorant and other fast shooters: timer, priority, network and full power." },
+      "ru": { "name": "Соревновательный шутер", "description": "Минимальная задержка ввода и ровный пинг. Всё для CS2, Valorant и других быстрых шутеров: таймер, приоритет, сеть и полная мощность." }
+    }
+  },
+  {
+    "id": "max-fps",
+    "tag": "AAA · OPEN WORLD",
+    "tweaks": [
+      "gaming.game-mode", "gaming.disable-game-capture", "gaming.multimedia-scheduler", "gaming.system-responsiveness",
+      "gaming.foreground-boost", "gaming.gpu-scheduling", "gaming.performance-power-plan", "input.windowed-optimizations",
+      "input.core-parking", "input.cpu-full-speed", "performance.background-apps", "performance.startup-delay",
+      "performance.transparency", "performance.window-animations"
+    ],
+    "boost": { "enabled": true, "timerResolution": true, "processPriority": true, "cpuPower": true, "pauseWifiScan": false, "limitTraffic": false, "cleanMemory": true, "cs2Vibrance": false },
+    "thermalProfile": "turbo",
+    "translations": {
+      "en": { "name": "Maximum FPS", "description": "Every bit of CPU and GPU for big single-player games. Effects off, memory freed when the game starts." },
+      "ru": { "name": "Максимум FPS", "description": "Весь процессор и видеокарта для больших одиночных игр. Эффекты выключены, память освобождается при запуске игры." }
+    }
+  },
+  {
+    "id": "streaming",
+    "tag": "OBS · DISCORD",
+    "tweaks": [
+      "gaming.game-mode", "gaming.disable-game-capture", "gaming.gpu-scheduling", "gaming.performance-power-plan",
+      "input.timer-resolution", "input.usb-selective-suspend", "network.wifi-power-saving", "network.adapter-sleep",
+      "network.delivery-optimization", "performance.startup-delay"
+    ],
+    "boost": { "enabled": true, "timerResolution": true, "processPriority": false, "cpuPower": true, "pauseWifiScan": false, "limitTraffic": true, "cleanMemory": false, "cs2Vibrance": false },
+    "thermalProfile": "performance",
+    "translations": {
+      "en": { "name": "Game and stream", "description": "Smooth game without starving OBS and Discord. The game is not raised above them, and background uploads stay off the stream." },
+      "ru": { "name": "Игра и стрим", "description": "Плавная игра, и OBS с Discord не голодают. Игру не поднимаем выше них, а фоновая отдача не мешает стриму." }
+    }
+  },
+  {
+    "id": "laptop-battery",
+    "tag": "LAPTOP",
+    "tweaks": [
+      "gaming.game-mode", "gaming.disable-game-capture", "input.accessibility-popups", "performance.background-apps",
+      "performance.startup-delay", "performance.transparency", "privacy.telemetry-services", "privacy.telemetry-tasks"
+    ],
+    "boost": { "enabled": true, "timerResolution": true, "processPriority": true, "cpuPower": false, "pauseWifiScan": false, "limitTraffic": false, "cleanMemory": false, "cs2Vibrance": false },
+    "thermalProfile": "quiet",
+    "translations": {
+      "en": { "name": "Laptop on battery", "description": "Longer battery life and quiet fans. Nothing that keeps the CPU awake; only the light parts of the boost stay on." },
+      "ru": { "name": "Ноутбук на батарее", "description": "Дольше от батареи и тихие кулеры. Ничего, что не даёт процессору засыпать, от буста остаются только лёгкие части." }
+    }
+  },
+  {
+    "id": "clean-pc",
+    "tag": "OPTIMIZATION",
+    "tweaks": [
+      "privacy.diagnostic-data", "privacy.telemetry-services", "privacy.telemetry-tasks", "privacy.advertising-id",
+      "privacy.suggestions", "privacy.web-search", "privacy.activity-history", "privacy.recall", "privacy.widgets",
+      "performance.startup-delay", "performance.menu-delay", "performance.background-apps", "performance.fast-startup",
+      "network.delivery-optimization"
+    ],
+    "boost": null,
+    "thermalProfile": null,
+    "translations": {
+      "en": { "name": "Clean and fast PC", "description": "No telemetry, ads, widgets or background apps. Faster start and menus. Games are not touched." },
+      "ru": { "name": "Чистый и быстрый ПК", "description": "Без телеметрии, рекламы, виджетов и фоновых приложений. Быстрее запуск и меню. Игровые настройки не трогаются." }
+    }
+  },
+  {
+    "id": "quiet",
+    "tag": "WORK · STUDY",
+    "tweaks": [
+      "performance.startup-delay", "performance.menu-delay", "performance.background-apps", "privacy.suggestions",
+      "privacy.web-search", "privacy.widgets"
+    ],
+    "boost": { "enabled": false, "timerResolution": false, "processPriority": false, "cpuPower": false, "pauseWifiScan": false, "limitTraffic": false, "cleanMemory": false, "cs2Vibrance": false },
+    "thermalProfile": "quiet",
+    "translations": {
+      "en": { "name": "Quiet work", "description": "Silent fans and a calm system for work and study. Game Boost is off." },
+      "ru": { "name": "Тихая работа", "description": "Тихие кулеры и спокойная система для работы и учёбы. Буст для игр выключен." }
+    }
+  }
+]

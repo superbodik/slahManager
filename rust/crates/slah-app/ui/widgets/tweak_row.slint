@@ -1,0 +1,61 @@
+import { Theme } from "../theme.slint";
+import { TweakRow } from "../models.slint";
+import { Strings } from "../strings.slint";
+import { Switch } from "switch.slint";
+import { Label, Body } from "label.slint";
+
+export component TweakRowView inherits Rectangle {
+    in property <TweakRow> tweak;
+    callback toggled(string);
+
+    opacity: root.tweak.available ? 1 : 0.45;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 18px;
+            padding-bottom: 18px;
+            spacing: 40px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 5px;
+
+                Text {
+                    text: root.tweak.name;
+                    font-family: Theme.ui-font;
+                    font-size: 14px;
+                    color: Theme.text;
+                }
+
+                Body { text: root.tweak.description; }
+
+                HorizontalLayout {
+                    padding-top: 6px;
+                    spacing: 16px;
+                    alignment: start;
+
+                    Label {
+                        text: root.tweak.risk;
+                        color: root.tweak.risk-level == 2 ? Theme.danger : root.tweak.risk-level == 1 ? Theme.warning : Theme.text-muted;
+                    }
+
+                    if root.tweak.restart: Label { text: Strings.tag-restart; }
+
+                    if root.tweak.permanent: Label { text: Strings.tag-permanent; }
+                }
+            }
+
+            Switch {
+                y: (parent.height - self.height) / 2;
+                checked: root.tweak.applied;
+                enabled: root.tweak.available && !root.tweak.busy;
+                toggled => { root.toggled(root.tweak.id); }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Theme.line;
+        }
+    }
+}

@@ -1,0 +1,18 @@
+import { Theme } from "../theme.slint";
+import { Strings } from "../strings.slint";
+import { Body } from "../widgets/label.slint";
+
+export component Placeholder inherits VerticalLayout {
+    padding-top: 28px;
+    spacing: 8px;
+    alignment: start;
+
+    Text {
+        text: Strings.wip-title;
+        font-family: Theme.ui-font;
+        font-size: 15px;
+        color: Theme.text;
+    }
+
+    Body { text: Strings.wip-text; }
+}
