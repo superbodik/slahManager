@@ -23,3 +23,7 @@ pub fn logs_folder() -> PathBuf {
 pub fn backups_folder() -> PathBuf {
     data_root().join("backups")
 }
+
+pub fn updates_folder() -> PathBuf {
+    data_root().join("updates")
+}

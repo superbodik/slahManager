@@ -15,6 +15,7 @@ mod system;
 mod telemetry;
 mod tray;
 mod tweak_checks;
+mod updates_page;
 
 slint::include_modules!();
 
@@ -32,6 +33,7 @@ fn main() -> Result<(), slint::PlatformError> {
         return Ok(());
     }
 
+    slah_core::updates::cleanup_previous();
     let start_hidden = std::env::args().any(|argument| argument.eq_ignore_ascii_case(TRAY_ARGUMENT));
     let context = Rc::new(AppContext::create());
     let ui = AppWindow::new()?;
@@ -45,6 +47,7 @@ fn main() -> Result<(), slint::PlatformError> {
     boost::bind(&ui, &context);
     system::render(&ui, &context);
     settings_page::bind(&ui, &tray_icon, &context);
+    updates_page::bind(&ui, &context);
     telemetry::start(&ui, &context);
     tray::bind(&tray_icon, &ui, &context);
     tray::handle_close(&ui, &context);
@@ -62,5 +65,11 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let result = slint::run_event_loop_until_quit();
     context.stop_boost();
+    if let Some(updated) = updates_page::take_restart() {
+        drop(instance);
+        if let Err(error) = std::process::Command::new(updated).spawn() {
+            slah_core::log::error(&format!("Could not restart after the update: {error}"));
+        }
+    }
     result
 }

@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Strings } from "strings.slint";
-import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow } from "models.slint";
+import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow, UpdatesState } from "models.slint";
 import { Sidebar } from "sidebar.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { BoostPage } from "pages/boost.slint";
@@ -8,8 +8,9 @@ import { OptimizationPage } from "pages/optimization.slint";
 import { SystemPage } from "pages/system.slint";
 import { AppTray } from "tray.slint";
 import { SettingsStrings } from "settings_strings.slint";
+import { UpdateStrings } from "update_strings.slint";
 
-export { Strings, SettingsStrings, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
+export { Strings, SettingsStrings, UpdateStrings, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
 
 export component AppWindow inherits Window {
     in property <string> version;
@@ -45,6 +46,8 @@ export component AppWindow inherits Window {
     in property <string> gpu-name;
     in property <MetricSet> metrics;
     in property <SettingsState> settings;
+    in property <UpdatesState> updates;
+    in property <[TweakRow]> patches;
 
     callback page-changed(int);
     callback apply-preset(string);
@@ -62,6 +65,10 @@ export component AppWindow inherits Window {
     callback revert-cancel();
     callback open-logs();
     callback settings-changed();
+    callback check-updates();
+    callback install-update();
+    callback manifest-received();
+    callback updates-changed();
     callback boost-fix();
     callback boost-toggle-option(int);
     callback boost-add-game(string);
@@ -135,6 +142,11 @@ export component AppWindow inherits Window {
                 gpu-name: root.gpu-name;
                 metrics: root.metrics;
                 settings: root.settings;
+                updates: root.updates;
+                patches: root.patches;
+                check-updates => { root.check-updates(); }
+                install-update => { root.install-update(); }
+                toggle-tweak(id) => { root.toggle-tweak(id); }
                 set-language(index) => { root.set-language(index); }
                 toggle-restore-point => { root.toggle-restore-point(); }
                 toggle-tray => { root.toggle-tray(); }

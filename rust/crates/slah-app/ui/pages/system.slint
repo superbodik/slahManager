@@ -1,11 +1,12 @@
 import { ScrollView } from "std-widgets.slint";
 import { Strings } from "../strings.slint";
-import { MetricSet, SettingsState, TabItem } from "../models.slint";
+import { MetricSet, SettingsState, TabItem, TweakRow, UpdatesState } from "../models.slint";
 import { TabBar } from "../widgets/tab_bar.slint";
 import { PageHeader } from "page_header.slint";
 import { HardwareTab } from "hardware_tab.slint";
 import { Placeholder } from "placeholder.slint";
 import { SettingsTab } from "settings_tab.slint";
+import { UpdatesTab } from "updates_tab.slint";
 
 export component SystemPage inherits Rectangle {
     in property <[TabItem]> tabs;
@@ -14,6 +15,11 @@ export component SystemPage inherits Rectangle {
     in property <string> gpu-name;
     in property <MetricSet> metrics;
     in property <SettingsState> settings;
+    in property <UpdatesState> updates;
+    in property <[TweakRow]> patches;
+    callback check-updates();
+    callback install-update();
+    callback toggle-tweak(string);
     callback select-tab(int);
     callback set-language(int);
     callback toggle-restore-point();
@@ -53,6 +59,14 @@ export component SystemPage inherits Rectangle {
                     metrics: root.metrics;
                 }
 
+                if root.current-tab == 2: UpdatesTab {
+                    state: root.updates;
+                    patches: root.patches;
+                    check => { root.check-updates(); }
+                    install => { root.install-update(); }
+                    toggle-tweak(id) => { root.toggle-tweak(id); }
+                }
+
                 if root.current-tab == 4: SettingsTab {
                     state: root.settings;
                     set-language(index) => { root.set-language(index); }
@@ -65,7 +79,7 @@ export component SystemPage inherits Rectangle {
                     open-logs => { root.open-logs(); }
                 }
 
-                if root.current-tab != 0 && root.current-tab != 4: Placeholder { }
+                if root.current-tab == 1 || root.current-tab == 3: Placeholder { }
             }
         }
     }

@@ -3,6 +3,7 @@ pub mod elevation;
 pub mod hardware;
 pub mod instance;
 mod journal;
+pub mod local_time;
 mod ntdll;
 mod power_api;
 pub mod powershell;

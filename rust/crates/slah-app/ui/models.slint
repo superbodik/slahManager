@@ -45,6 +45,18 @@ export struct SettingsState {
     data: string,
 }
 
+export struct UpdatesState {
+    version: string,
+    status: string,
+    problem: bool,
+    available: bool,
+    busy: bool,
+    downloading: bool,
+    progress: float,
+    notes: string,
+    last-checked: string,
+}
+
 export struct TabItem {
     title: string,
     badge: string,

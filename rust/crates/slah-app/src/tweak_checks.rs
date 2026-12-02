@@ -41,10 +41,10 @@ pub fn start(shared: Arc<Shared>, hardware: &HardwareProfile, ui: Weak<AppWindow
 }
 
 pub fn check(shared: &Shared, id: &str) {
-    let Some(tweak) = shared.catalog.find(id) else {
+    let Some(tweak) = shared.find(id) else {
         return;
     };
-    let applied = shared.engine.is_applied(tweak);
+    let applied = shared.engine.is_applied(&tweak);
     shared.update(id, |state| {
         state.applied = applied;
         state.checking = false;

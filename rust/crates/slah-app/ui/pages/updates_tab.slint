@@ -1,0 +1,119 @@
+import { Theme } from "../theme.slint";
+import { UpdateStrings } from "../update_strings.slint";
+import { TweakRow, UpdatesState } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { TweakRowView } from "../widgets/tweak_row.slint";
+import { Label, Body, Mono } from "../widgets/label.slint";
+
+export component UpdatesTab inherits VerticalLayout {
+    in property <UpdatesState> state;
+    in property <[TweakRow]> patches;
+    callback check();
+    callback install();
+    callback toggle-tweak(string);
+
+    padding-top: 28px;
+    alignment: start;
+
+    Label { text: UpdateStrings.app-label; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    HorizontalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 24px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 6px;
+
+            HorizontalLayout {
+                alignment: start;
+                spacing: 10px;
+
+                Text {
+                    text: "slahManager";
+                    font-family: Theme.ui-font;
+                    font-size: 14px;
+                    color: Theme.text;
+                }
+
+                Mono {
+                    text: root.state.version;
+                    color: Theme.text-muted;
+                }
+            }
+
+            Text {
+                text: root.state.status;
+                font-family: Theme.ui-font;
+                font-size: 12.5px;
+                color: root.state.problem ? Theme.warning : root.state.available ? Theme.text : Theme.text-secondary;
+                wrap: word-wrap;
+            }
+
+            Label { text: root.state.last-checked; }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            HorizontalLayout {
+                spacing: 10px;
+
+                Button {
+                    text: UpdateStrings.check;
+                    enabled: !root.state.busy;
+                    clicked => { root.check(); }
+                }
+
+                if root.state.available: Button {
+                    text: UpdateStrings.install;
+                    primary: true;
+                    enabled: !root.state.busy;
+                    clicked => { root.install(); }
+                }
+            }
+        }
+    }
+
+    if root.state.downloading: Rectangle {
+        height: 2px;
+        background: Theme.line-strong;
+
+        Rectangle {
+            x: 0;
+            height: parent.height;
+            width: parent.width * root.state.progress;
+            background: Theme.accent;
+        }
+    }
+
+    if root.state.notes != "": Rectangle { height: 14px; }
+    if root.state.notes != "": Body { text: root.state.notes; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    Rectangle { height: 36px; }
+    Label { text: UpdateStrings.patches-label; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    for patch in root.patches: TweakRowView {
+        tweak: patch;
+        toggled(id) => { root.toggle-tweak(id); }
+    }
+
+    if root.patches.length == 0: Rectangle { height: 16px; }
+    if root.patches.length == 0: Body { text: UpdateStrings.patches-empty; }
+}

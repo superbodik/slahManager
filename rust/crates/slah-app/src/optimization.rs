@@ -1,12 +1,12 @@
 use std::rc::Rc;
 
 use slah_core::localization::Localizer;
-use slah_core::tweaks::{Category, Risk};
+use slah_core::tweaks::{Category, Risk, TweakDefinition};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use crate::context::AppContext;
-use crate::shared::TweakState;
-use crate::tweak_checks;
+use crate::shared::{Shared, TweakState};
+use crate::{tweak_checks, updates_page};
 use crate::{AppWindow, TabItem, TweakRow};
 
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
@@ -26,6 +26,7 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
     ui.on_refresh_tweaks(move || {
         if let Some(ui) = weak.upgrade() {
             render(&ui, &refresh_context);
+            updates_page::render(&ui, &refresh_context);
         }
     });
 
@@ -59,35 +60,37 @@ pub fn render(ui: &AppWindow, context: &AppContext) {
     let rows: Vec<TweakRow> = context
         .catalog()
         .in_category(category)
-        .map(|tweak| {
-            let state = shared.state(&tweak.id);
-            TweakRow {
-                id: SharedString::from(tweak.id.as_str()),
-                name: tweak.display_name(&text).into(),
-                description: tweak.display_description(&text).into(),
-                risk: text.get(&format!("risk.{}", tweak.risk.key())).into(),
-                risk_level: match tweak.risk {
-                    Risk::Low => 0,
-                    Risk::Medium => 1,
-                    Risk::High => 2,
-                },
-                applied: state.applied,
-                available: state.availability.as_ref().is_none_or(|availability| availability.available),
-                busy: state.busy || state.checking || (state.applied && !tweak.reversible),
-                restart: tweak.reboot_required,
-                permanent: !tweak.reversible,
-                status: status(&state, &text).into(),
-                note: note(&state, &text).into(),
-                note_is_error: !state.error.is_empty(),
-            }
-        })
+        .map(|tweak| row(tweak, &shared, &text))
         .collect();
     ui.set_tweaks(ModelRc::new(VecModel::from(rows)));
 }
 
+pub fn row(tweak: &TweakDefinition, shared: &Shared, text: &Localizer) -> TweakRow {
+    let state = shared.state(&tweak.id);
+    TweakRow {
+        id: SharedString::from(tweak.id.as_str()),
+        name: tweak.display_name(text).into(),
+        description: tweak.display_description(text).into(),
+        risk: text.get(&format!("risk.{}", tweak.risk.key())).into(),
+        risk_level: match tweak.risk {
+            Risk::Low => 0,
+            Risk::Medium => 1,
+            Risk::High => 2,
+        },
+        applied: state.applied,
+        available: state.availability.as_ref().is_none_or(|availability| availability.available),
+        busy: state.busy || state.checking || (state.applied && !tweak.reversible),
+        restart: tweak.reboot_required,
+        permanent: !tweak.reversible,
+        status: status(&state, text).into(),
+        note: note(&state, text).into(),
+        note_is_error: !state.error.is_empty(),
+    }
+}
+
 fn toggle(context: &AppContext, ui: slint::Weak<AppWindow>, id: &str) {
     let shared = context.shared();
-    let Some(tweak) = shared.catalog.find(id).cloned() else {
+    let Some(tweak) = shared.find(id) else {
         return;
     };
     let state = shared.state(id);

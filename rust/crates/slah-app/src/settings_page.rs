@@ -163,8 +163,10 @@ fn revertable(context: &AppContext) -> Vec<String> {
         .catalog()
         .all()
         .iter()
+        .cloned()
+        .chain(shared.patches())
         .filter(|tweak| tweak.reversible && shared.engine.has_backup(&tweak.id))
-        .map(|tweak| tweak.id.clone())
+        .map(|tweak| tweak.id)
         .collect()
 }
 
@@ -177,7 +179,7 @@ fn revert_all(ui: &Weak<AppWindow>, context: &AppContext) {
     let done_failed = text.get("settings.status.revertedFailed");
     let names: std::collections::HashMap<String, String> = queue
         .iter()
-        .filter_map(|id| shared.catalog.find(id).map(|tweak| (id.clone(), tweak.display_name(&text))))
+        .filter_map(|id| shared.find(id).map(|tweak| (id.clone(), tweak.display_name(&text))))
         .collect();
     drop(text);
 
@@ -193,7 +195,7 @@ fn revert_all(ui: &Weak<AppWindow>, context: &AppContext) {
         let mut reverted = 0;
         let mut failed = 0;
         for (index, id) in queue.iter().enumerate() {
-            let Some(tweak) = shared.catalog.find(id).cloned() else {
+            let Some(tweak) = shared.find(id) else {
                 continue;
             };
             let message = progress
