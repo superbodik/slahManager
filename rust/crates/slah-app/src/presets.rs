@@ -1,5 +1,7 @@
+use std::collections::HashMap;
 use std::rc::Rc;
 
+use slah_core::log;
 use slah_core::presets::Preset;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
@@ -16,6 +18,9 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
         let Some(ui) = weak.upgrade() else {
             return;
         };
+        if !ui.get_preset_applying().is_empty() {
+            return;
+        }
         let Some(preset) = context.presets().iter().find(|preset| preset.id == id.as_str()).cloned() else {
             return;
         };
@@ -32,7 +37,6 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
     save_settings(context, &preset);
     context.sync_boost_options();
     show(ui, context);
-    ui.set_busy(true);
 
     let pending: Vec<String> = preset
         .tweaks
@@ -41,32 +45,45 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
         .cloned()
         .collect();
 
-    let names: std::collections::HashMap<String, String> = pending
+    log::info(&format!("Preset {} started, {} tweaks to apply", preset.id, pending.len()));
+
+    if pending.is_empty() {
+        ui.set_preset_status(text.format("preset.nothing", &[&name]).into());
+        return;
+    }
+
+    let names: HashMap<String, String> = pending
         .iter()
         .filter_map(|id| shared.catalog.find(id).map(|tweak| (id.clone(), tweak.display_name(&text))))
         .collect();
     let progress_template = text.get("preset.progress");
     let done_template = text.get("preset.done");
-    let nothing = text.format("preset.nothing", &[&name]);
-    let weak = ui.as_weak();
+    let failed_template = text.get("preset.done.failed");
+    let first_status = if shared.restore_point.is_pending(restore_point) {
+        text.get("preset.restorePoint")
+    } else {
+        String::new()
+    };
     drop(text);
 
-    if pending.is_empty() {
-        ui.set_busy(false);
-        ui.set_preset_status(nothing.into());
-        return;
-    }
+    ui.set_preset_applying(preset.id.clone().into());
+    ui.set_preset_status(first_status.into());
 
+    let weak = ui.as_weak();
     std::thread::spawn(move || {
         shared.restore_point.ensure(restore_point);
         let total = pending.len();
-        let mut failed = 0;
+        let mut failed: Vec<String> = Vec::new();
 
         for (index, id) in pending.iter().enumerate() {
             let Some(tweak) = shared.catalog.find(id).cloned() else {
                 continue;
             };
-            let message = progress_template.replace("{0}", &(index + 1).to_string()).replace("{1}", &total.to_string()).replace("{2}", names.get(id).map(String::as_str).unwrap_or(id));
+            let display = names.get(id).cloned().unwrap_or_else(|| id.clone());
+            let message = progress_template
+                .replace("{0}", &(index + 1).to_string())
+                .replace("{1}", &total.to_string())
+                .replace("{2}", &display);
             let _ = weak.upgrade_in_event_loop(move |ui| ui.set_preset_status(message.into()));
 
             shared.update(id, |state| state.busy = true);
@@ -74,7 +91,7 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
             let result = shared.engine.apply(&tweak);
             let applied = shared.engine.is_applied(&tweak);
             if result.is_err() || !applied {
-                failed += 1;
+                failed.push(display);
             }
             shared.update(id, |state| {
                 state.busy = false;
@@ -84,9 +101,15 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
             tweak_checks::refresh(&weak);
         }
 
-        let summary = done_template.replace("{0}", &name).replace("{1}", &(total - failed).to_string()).replace("{2}", &failed.to_string());
+        let done = total - failed.len();
+        log::info(&format!("Preset finished: {done} applied, {} failed", failed.len()));
+        let summary = if failed.is_empty() {
+            done_template.replace("{0}", &name).replace("{1}", &done.to_string())
+        } else {
+            failed_template.replace("{0}", &name).replace("{1}", &done.to_string()).replace("{2}", &failed.join(", "))
+        };
         let _ = weak.upgrade_in_event_loop(move |ui| {
-            ui.set_busy(false);
+            ui.set_preset_applying(SharedString::new());
             ui.set_preset_status(summary.into());
         });
     });

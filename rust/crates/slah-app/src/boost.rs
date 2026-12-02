@@ -220,7 +220,11 @@ fn fix(context: &AppContext, ui: slint::Weak<AppWindow>) {
     let nothing = text.get("boost.fix.nothing");
     let done = text.get("boost.fix.done");
     let done_failed = text.get("boost.fix.doneFailed");
-    let working = text.get("tweak.status.working");
+    let working = if shared.restore_point.is_pending(context.settings().create_restore_point) {
+        text.get("preset.restorePoint")
+    } else {
+        text.get("tweak.status.working")
+    };
     drop(text);
 
     if let Some(window) = ui.upgrade() {

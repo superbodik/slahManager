@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
@@ -14,14 +16,23 @@ pub fn array(values: &[String]) -> String {
 }
 
 pub fn run(script: &str) -> Result<String, String> {
+    execute(script, None)
+}
+
+pub fn run_with_timeout(script: &str, timeout: Duration) -> Result<String, String> {
+    execute(script, Some(timeout))
+}
+
+fn execute(script: &str, timeout: Option<Duration>) -> Result<String, String> {
     let full = format!("{PREAMBLE}{script}");
     let utf16: Vec<u8> = full.encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
     let encoded = STANDARD.encode(utf16);
 
-    let output = process::run(
-        "powershell.exe",
-        &["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &encoded],
-    )
+    let arguments = ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &encoded];
+    let output = match timeout {
+        Some(limit) => process::run_with_timeout("powershell.exe", &arguments, limit),
+        None => process::run("powershell.exe", &arguments),
+    }
     .map_err(|error| error.to_string())?;
 
     if output.code == 0 {

@@ -10,7 +10,7 @@ export component OverviewPage inherits Rectangle {
     in property <string> subtitle;
     in property <[PresetCard]> presets;
     in property <[SpecRow]> specs;
-    in property <bool> busy;
+    in property <string> applying;
     in property <string> preset-status;
     callback apply-preset(string);
 
@@ -41,6 +41,25 @@ export component OverviewPage inherits Rectangle {
             }
             Rectangle { height: 16px; }
 
+            if root.preset-status != "": Rectangle {
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: root.applying != "" ? Theme.accent : Theme.line-strong;
+
+                VerticalLayout {
+                    padding: 12px;
+
+                    Text {
+                        text: root.preset-status;
+                        font-family: Theme.mono-font;
+                        font-size: 11.5px;
+                        color: Theme.text;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if root.preset-status != "": Rectangle { height: 14px; }
+
             grid := Rectangle {
                 property <length> card-width: (self.width - (root.columns - 1) * root.gap) / root.columns;
                 property <length> card-height: 210px;
@@ -52,20 +71,13 @@ export component OverviewPage inherits Rectangle {
                     width: grid.card-width;
                     height: grid.card-height;
                     preset: preset;
-                    busy: root.busy;
+                    applying-id: root.applying;
                     apply-text: Strings.preset-apply;
+                    reapply-text: Strings.preset-reapply;
+                    applying-text: Strings.preset-applying;
                     active-text: Strings.preset-active;
                     apply(id) => { root.apply-preset(id); }
                 }
-            }
-
-            Rectangle { height: 14px; }
-            if root.preset-status != "": Text {
-                text: root.preset-status;
-                font-family: Theme.mono-font;
-                font-size: 11.5px;
-                color: Theme.text-secondary;
-                wrap: word-wrap;
             }
 
             Rectangle { height: 40px; }

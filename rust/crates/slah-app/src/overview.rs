@@ -61,7 +61,7 @@ fn show(ui: &AppWindow, profile: &HardwareProfile, text: &Localizer) {
         spec(text.get("overview.device"), device),
         spec(text.get("overview.cpu"), format!("{}  ·  {}/{}", profile.cpu_name, profile.cores, profile.threads)),
         spec(text.get("overview.gpu"), if gpus.is_empty() { format::DASH.to_string() } else { gpus }),
-        spec(text.get("overview.memory"), format!("{} GB", format::number(profile.memory_gigabytes, 0, russian))),
+        spec(text.get("overview.memory"), format!("{} {}", format::number(profile.memory_gigabytes, 0, russian), text.get("unit.gb"))),
         spec(text.get("overview.storage"), format!("{storage}  ·  {}", profile.storage_model)),
         spec(text.get("overview.windows"), format!("{}  ·  {}", profile.os_name, profile.os_build)),
     ];

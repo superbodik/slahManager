@@ -6,13 +6,18 @@ import { Label, Body } from "label.slint";
 export component PresetCardView inherits Rectangle {
     in property <PresetCard> preset;
     in property <string> apply-text;
+    in property <string> reapply-text;
+    in property <string> applying-text;
     in property <string> active-text;
-    in property <bool> busy;
+    in property <string> applying-id;
     callback apply(string);
+
+    property <bool> applying: root.applying-id == root.preset.id;
+    property <bool> idle: root.applying-id == "";
 
     border-radius: 6px;
     border-width: 1px;
-    border-color: root.preset.active ? Theme.accent : (area.has-hover ? Theme.line-hover : Theme.line-strong);
+    border-color: root.applying || root.preset.active ? Theme.accent : (area.has-hover ? Theme.line-hover : Theme.line-strong);
     background: area.has-hover ? #0f0f0f : Theme.background;
     min-height: 196px;
 
@@ -22,7 +27,16 @@ export component PresetCardView inherits Rectangle {
         padding: 20px;
         spacing: 0px;
 
-        Label { text: root.preset.tag; }
+        HorizontalLayout {
+            alignment: space-between;
+
+            Label { text: root.preset.tag; }
+
+            if root.preset.active && !root.applying: Label {
+                text: root.active-text;
+                color: Theme.positive;
+            }
+        }
 
         Rectangle { height: 10px; }
         Text {
@@ -50,19 +64,10 @@ export component PresetCardView inherits Rectangle {
                 vertical-alignment: center;
             }
 
-            if !root.preset.active: Button {
-                text: root.apply-text;
-                primary: false;
-                enabled: !root.busy;
+            Button {
+                text: root.applying ? root.applying-text : (root.preset.active ? root.reapply-text : root.apply-text);
+                enabled: root.idle;
                 clicked => { root.apply(root.preset.id); }
-            }
-
-            if root.preset.active: Text {
-                text: root.active-text;
-                font-family: Theme.mono-font;
-                font-size: 11px;
-                color: Theme.positive;
-                vertical-alignment: center;
             }
         }
     }

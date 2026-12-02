@@ -55,7 +55,7 @@ impl TweakEngine {
                 if created {
                     self.backups.delete(&tweak.id);
                 }
-                return Err(error);
+                return Err(explain(error));
             }
         }
 
@@ -73,7 +73,7 @@ impl TweakEngine {
             let snapshot = backup.as_ref().map(|backup| &backup.snapshots[index]);
             if let Err(error) = executors::restore(operation, snapshot) {
                 log::error(&format!("Revert failed for {}: {error}", tweak.id));
-                return Err(error);
+                return Err(explain(error));
             }
         }
 
@@ -93,4 +93,11 @@ impl TweakEngine {
             }
         }
     }
+}
+
+fn explain(error: String) -> String {
+    if !error.contains("(os error 5)") {
+        return error;
+    }
+    if crate::elevation::is_elevated() { "error.protected".to_string() } else { "error.needsAdmin".to_string() }
 }

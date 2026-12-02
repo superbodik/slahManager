@@ -38,6 +38,13 @@
   "wip.text": "This section already works in the current slahManager and will appear here soon.",
   "applied.count": "{0} of {1}",
   "preset.progress": "Applying {0} of {1} · {2}",
-  "preset.done": "Preset “{0}” applied: {1} tweaks, {2} errors. Boost options saved.",
-  "preset.nothing": "Preset “{0}”: all of its tweaks are already on. Boost options saved."
+  "preset.done": "Preset “{0}” applied: {1} tweaks. Boost options saved.",
+  "preset.nothing": "Preset “{0}”: all of its tweaks are already on. Boost options saved.",
+  "preset.reapply": "Apply again",
+  "preset.applying": "Applying…",
+  "preset.restorePoint": "Creating a Windows restore point. This can take a couple of minutes, keep the app open.",
+  "preset.done.failed": "Preset “{0}”: {1} applied, failed: {2}. Boost options are saved.",
+  "error.protected": "Windows does not let programs change this setting (system protection). It can only be switched by hand in Windows Settings.",
+  "error.needsAdmin": "Administrator rights are needed.",
+  "unit.gb": "GB"
 }

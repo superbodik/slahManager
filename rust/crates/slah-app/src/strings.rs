@@ -20,6 +20,8 @@ pub fn apply(ui: &AppWindow, text: &Localizer) {
     strings.set_presets_hint(get("overview.presets.hint"));
     strings.set_preset_apply(get("overview.presets.apply"));
     strings.set_preset_active(get("overview.presets.active"));
+    strings.set_preset_reapply(get("preset.reapply"));
+    strings.set_preset_applying(get("preset.applying"));
     strings.set_hardware_label(get("overview.hardware.label"));
     strings.set_optimization_title(get("optimization.title"));
     strings.set_optimization_subtitle(get("optimization.subtitle"));

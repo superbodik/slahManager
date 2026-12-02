@@ -18,7 +18,7 @@ export component AppWindow inherits Window {
     in property <string> overview-subtitle;
     in property <[PresetCard]> presets;
     in property <[SpecRow]> specs;
-    in property <bool> busy;
+    in property <string> preset-applying;
     in property <string> preset-status;
 
     in property <string> boost-status-title;
@@ -82,7 +82,7 @@ export component AppWindow inherits Window {
                 subtitle: root.overview-subtitle;
                 presets: root.presets;
                 specs: root.specs;
-                busy: root.busy;
+                applying: root.preset-applying;
                 preset-status: root.preset-status;
                 apply-preset(id) => { root.apply-preset(id); }
             }
