@@ -1,5 +1,5 @@
 use crate::context::AppContext;
-use crate::{AppTray, AppWindow, boost, optimization, overview, presets, settings_page, strings, system, tray, updates_page};
+use crate::{AppTray, AppWindow, boost, drivers_page, optimization, overview, presets, settings_page, strings, system, tray, updates_page};
 
 pub fn all(ui: &AppWindow, tray_icon: &AppTray, context: &AppContext) {
     strings::apply(ui, &context.text());
@@ -9,6 +9,7 @@ pub fn all(ui: &AppWindow, tray_icon: &AppTray, context: &AppContext) {
     boost::render_options(ui, context);
     system::render(ui, context);
     updates_page::render(ui, context);
+    drivers_page::render(ui, context);
     settings_page::render(ui, context);
     tray::render(tray_icon, context);
     ui.set_preset_status(Default::default());

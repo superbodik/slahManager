@@ -2,6 +2,7 @@
 
 mod boost;
 mod context;
+mod drivers_page;
 mod format;
 mod frame;
 mod optimization;
@@ -48,6 +49,7 @@ fn main() -> Result<(), slint::PlatformError> {
     system::render(&ui, &context);
     settings_page::bind(&ui, &tray_icon, &context);
     updates_page::bind(&ui, &context);
+    drivers_page::bind(&ui, &context);
     telemetry::start(&ui, &context);
     tray::bind(&tray_icon, &ui, &context);
     tray::handle_close(&ui, &context);

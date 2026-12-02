@@ -49,5 +49,6 @@
   "unit.gb": "ГБ",
   "settings.cancel": "Отмена",
   "settings.confirmShort": "Подтвердить ({0})",
-  "settings.status.startupWorking": "Меняю автозапуск…"
+  "settings.status.startupWorking": "Меняю автозапуск…",
+  "updates.sizeMax": "до {0} МБ"
 }

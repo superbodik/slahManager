@@ -49,5 +49,6 @@
   "unit.gb": "GB",
   "settings.cancel": "Cancel",
   "settings.confirmShort": "Confirm ({0})",
-  "settings.status.startupWorking": "Changing startup…"
+  "settings.status.startupWorking": "Changing startup…",
+  "updates.sizeMax": "up to {0} MB"
 }

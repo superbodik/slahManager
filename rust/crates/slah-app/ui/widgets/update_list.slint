@@ -1,0 +1,117 @@
+import { Theme } from "../theme.slint";
+import { UpdateList } from "../models.slint";
+import { Button } from "button.slint";
+import { Switch } from "switch.slint";
+import { Label, Body } from "label.slint";
+
+export component UpdateListView inherits VerticalLayout {
+    in property <UpdateList> list;
+    callback search();
+    callback toggle(int);
+    callback install();
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    HorizontalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 24px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 5px;
+
+            Text {
+                text: root.list.title;
+                font-family: Theme.ui-font;
+                font-size: 14px;
+                color: Theme.text;
+            }
+
+            Body { text: root.list.description; }
+
+            if root.list.status != "": Text {
+                text: root.list.status;
+                font-family: Theme.mono-font;
+                font-size: 11.5px;
+                color: root.list.problem ? Theme.warning : Theme.text-secondary;
+                wrap: word-wrap;
+            }
+        }
+
+        VerticalLayout {
+            alignment: start;
+
+            Button {
+                text: root.list.search-label;
+                enabled: !root.list.busy;
+                clicked => { root.search(); }
+            }
+        }
+    }
+
+    for item in root.list.items: VerticalLayout {
+        Rectangle {
+            height: 1px;
+            background: Theme.line;
+        }
+
+        HorizontalLayout {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            spacing: 24px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 6px;
+
+                Text {
+                    text: item.title;
+                    font-family: Theme.ui-font;
+                    font-size: 13px;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+
+                Label {
+                    text: item.details;
+                    color: item.security ? Theme.positive : Theme.text-muted;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+
+                Switch {
+                    checked: item.selected;
+                    enabled: !root.list.busy;
+                    toggled => { root.toggle(item.index); }
+                }
+            }
+        }
+    }
+
+    if root.list.items.length > 0: HorizontalLayout {
+        alignment: start;
+        padding-top: 14px;
+        padding-bottom: 18px;
+
+        Button {
+            text: root.list.install-label;
+            primary: true;
+            enabled: !root.list.busy && root.list.selected-count > 0;
+            clicked => { root.install(); }
+        }
+    }
+
+    if root.list.empty-text != "": Body { text: root.list.empty-text; }
+    if root.list.empty-text != "": Rectangle { height: 14px; }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}

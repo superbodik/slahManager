@@ -1,12 +1,13 @@
 import { ScrollView } from "std-widgets.slint";
 import { Strings } from "../strings.slint";
-import { MetricSet, SettingsState, TabItem, TweakRow, UpdatesState } from "../models.slint";
+import { MetricSet, SettingsState, TabItem, TweakRow, UpdateList, UpdatesState } from "../models.slint";
 import { TabBar } from "../widgets/tab_bar.slint";
 import { PageHeader } from "page_header.slint";
 import { HardwareTab } from "hardware_tab.slint";
 import { Placeholder } from "placeholder.slint";
 import { SettingsTab } from "settings_tab.slint";
 import { UpdatesTab } from "updates_tab.slint";
+import { DriversTab } from "drivers_tab.slint";
 
 export component SystemPage inherits Rectangle {
     in property <[TabItem]> tabs;
@@ -17,6 +18,15 @@ export component SystemPage inherits Rectangle {
     in property <SettingsState> settings;
     in property <UpdatesState> updates;
     in property <[TweakRow]> patches;
+    in property <UpdateList> driver-list;
+    in property <UpdateList> software-list;
+    in property <string> gpu-driver-name;
+    in property <string> gpu-driver-version;
+    in property <string> gpu-driver-button;
+    callback search-updates(int);
+    callback toggle-update(int, int);
+    callback install-updates(int);
+    callback open-gpu-driver();
     callback check-updates();
     callback install-update();
     callback toggle-tweak(string);
@@ -59,6 +69,18 @@ export component SystemPage inherits Rectangle {
                     metrics: root.metrics;
                 }
 
+                if root.current-tab == 1: DriversTab {
+                    drivers: root.driver-list;
+                    software: root.software-list;
+                    gpu-name: root.gpu-driver-name;
+                    gpu-version: root.gpu-driver-version;
+                    gpu-button: root.gpu-driver-button;
+                    search(list) => { root.search-updates(list); }
+                    toggle(list, index) => { root.toggle-update(list, index); }
+                    install(list) => { root.install-updates(list); }
+                    open-gpu-driver => { root.open-gpu-driver(); }
+                }
+
                 if root.current-tab == 2: UpdatesTab {
                     state: root.updates;
                     patches: root.patches;
@@ -79,7 +101,7 @@ export component SystemPage inherits Rectangle {
                     open-logs => { root.open-logs(); }
                 }
 
-                if root.current-tab == 1 || root.current-tab == 3: Placeholder { }
+                if root.current-tab == 3: Placeholder { }
             }
         }
     }

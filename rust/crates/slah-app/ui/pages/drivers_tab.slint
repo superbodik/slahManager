@@ -1,0 +1,82 @@
+import { Theme } from "../theme.slint";
+import { DriverStrings } from "../driver_strings.slint";
+import { UpdateList } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { UpdateListView } from "../widgets/update_list.slint";
+import { Label, Body } from "../widgets/label.slint";
+
+export component DriversTab inherits VerticalLayout {
+    in property <UpdateList> drivers;
+    in property <UpdateList> software;
+    in property <string> gpu-name;
+    in property <string> gpu-version;
+    in property <string> gpu-button;
+    callback search(int);
+    callback toggle(int, int);
+    callback install(int);
+    callback open-gpu-driver();
+
+    padding-top: 28px;
+    alignment: start;
+
+    Body { text: DriverStrings.subtitle; }
+    Rectangle { height: 28px; }
+    Label { text: DriverStrings.drivers-label; }
+    Rectangle { height: 8px; }
+
+    UpdateListView {
+        list: root.drivers;
+        search => { root.search(0); }
+        toggle(index) => { root.toggle(0, index); }
+        install => { root.install(0); }
+    }
+
+    if root.gpu-name != "": HorizontalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 24px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 5px;
+
+            Text {
+                text: DriverStrings.gpu-title;
+                font-family: Theme.ui-font;
+                font-size: 14px;
+                color: Theme.text;
+            }
+
+            Body { text: DriverStrings.gpu-description; }
+
+            Text {
+                text: root.gpu-name;
+                font-family: Theme.mono-font;
+                font-size: 11.5px;
+                color: Theme.text;
+            }
+
+            Label { text: root.gpu-version; }
+        }
+
+        VerticalLayout {
+            alignment: start;
+
+            if root.gpu-button != "": Button {
+                text: root.gpu-button;
+                clicked => { root.open-gpu-driver(); }
+            }
+        }
+    }
+
+    Rectangle { height: 36px; }
+    Label { text: DriverStrings.software-label; }
+    Rectangle { height: 8px; }
+
+    UpdateListView {
+        list: root.software;
+        search => { root.search(1); }
+        toggle(index) => { root.toggle(1, index); }
+        install => { root.install(1); }
+    }
+}

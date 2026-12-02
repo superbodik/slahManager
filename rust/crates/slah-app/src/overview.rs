@@ -14,6 +14,7 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
     ui.on_hardware_ready(move || {
         if let Some(ui) = weak.upgrade() {
             render(&ui, &render_context);
+            crate::drivers_page::render(&ui, &render_context);
         }
     });
 

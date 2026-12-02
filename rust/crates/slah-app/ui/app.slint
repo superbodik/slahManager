@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Strings } from "strings.slint";
-import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow, UpdatesState } from "models.slint";
+import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow, UpdateList, UpdateRow, UpdatesState } from "models.slint";
 import { Sidebar } from "sidebar.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { BoostPage } from "pages/boost.slint";
@@ -9,8 +9,9 @@ import { SystemPage } from "pages/system.slint";
 import { AppTray } from "tray.slint";
 import { SettingsStrings } from "settings_strings.slint";
 import { UpdateStrings } from "update_strings.slint";
+import { DriverStrings } from "driver_strings.slint";
 
-export { Strings, SettingsStrings, UpdateStrings, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
+export { Strings, SettingsStrings, UpdateStrings, DriverStrings, UpdateList, UpdateRow, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
 
 export component AppWindow inherits Window {
     in property <string> version;
@@ -48,6 +49,11 @@ export component AppWindow inherits Window {
     in property <SettingsState> settings;
     in property <UpdatesState> updates;
     in property <[TweakRow]> patches;
+    in property <UpdateList> driver-list;
+    in property <UpdateList> software-list;
+    in property <string> gpu-driver-name;
+    in property <string> gpu-driver-version;
+    in property <string> gpu-driver-button;
 
     callback page-changed(int);
     callback apply-preset(string);
@@ -69,6 +75,11 @@ export component AppWindow inherits Window {
     callback install-update();
     callback manifest-received();
     callback updates-changed();
+    callback search-updates(int);
+    callback toggle-update(int, int);
+    callback install-updates(int);
+    callback open-gpu-driver();
+    callback drivers-changed();
     callback boost-fix();
     callback boost-toggle-option(int);
     callback boost-add-game(string);
@@ -144,6 +155,15 @@ export component AppWindow inherits Window {
                 settings: root.settings;
                 updates: root.updates;
                 patches: root.patches;
+                driver-list: root.driver-list;
+                software-list: root.software-list;
+                gpu-driver-name: root.gpu-driver-name;
+                gpu-driver-version: root.gpu-driver-version;
+                gpu-driver-button: root.gpu-driver-button;
+                search-updates(list) => { root.search-updates(list); }
+                toggle-update(list, index) => { root.toggle-update(list, index); }
+                install-updates(list) => { root.install-updates(list); }
+                open-gpu-driver => { root.open-gpu-driver(); }
                 check-updates => { root.check-updates(); }
                 install-update => { root.install-update(); }
                 toggle-tweak(id) => { root.toggle-tweak(id); }

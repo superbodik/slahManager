@@ -10,3 +10,4 @@ pub mod settings;
 pub mod telemetry;
 pub mod tweaks;
 pub mod updates;
+pub mod winupdate;

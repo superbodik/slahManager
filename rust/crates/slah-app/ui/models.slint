@@ -57,6 +57,27 @@ export struct UpdatesState {
     last-checked: string,
 }
 
+export struct UpdateRow {
+    index: int,
+    title: string,
+    details: string,
+    selected: bool,
+    security: bool,
+}
+
+export struct UpdateList {
+    title: string,
+    description: string,
+    search-label: string,
+    install-label: string,
+    status: string,
+    empty-text: string,
+    problem: bool,
+    busy: bool,
+    selected-count: int,
+    items: [UpdateRow],
+}
+
 export struct TabItem {
     title: string,
     badge: string,
