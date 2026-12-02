@@ -6,7 +6,7 @@ use slah_core::presets::Preset;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use crate::context::AppContext;
-use crate::tweak_checks;
+use crate::{thermal_page, tweak_checks};
 use crate::{AppWindow, PresetCard};
 
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
@@ -37,6 +37,10 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
     save_settings(context, &preset);
     context.sync_boost_options();
     show(ui, context);
+
+    if let Some(profile) = preset.thermal_profile.as_deref().and_then(slah_core::thermal::ThermalProfile::from_key) {
+        thermal_page::apply(&ui.as_weak(), profile);
+    }
 
     let pending: Vec<String> = preset
         .tweaks

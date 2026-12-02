@@ -8,6 +8,7 @@ pub mod paths;
 pub mod presets;
 pub mod settings;
 pub mod telemetry;
+pub mod thermal;
 pub mod tweaks;
 pub mod updates;
 pub mod winupdate;

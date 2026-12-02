@@ -1,0 +1,58 @@
+import { Theme } from "../theme.slint";
+import { ThermalStrings } from "../thermal_strings.slint";
+import { ThermalState } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { Label, Body } from "../widgets/label.slint";
+
+export component ThermalSection inherits VerticalLayout {
+    in property <ThermalState> state;
+    callback select(int);
+
+    Label { text: ThermalStrings.section; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+    Rectangle { height: 18px; }
+
+    Text {
+        text: ThermalStrings.title;
+        font-family: Theme.ui-font;
+        font-size: 14px;
+        color: Theme.text;
+    }
+
+    Rectangle { height: 5px; }
+    Body { text: ThermalStrings.description; }
+
+    if root.state.profiles.length > 0: Rectangle { height: 14px; }
+    if root.state.profiles.length > 0: HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+
+        for profile in root.state.profiles: Button {
+            text: profile.label;
+            primary: profile.selected;
+            enabled: !root.state.busy;
+            clicked => { root.select(profile.index); }
+        }
+    }
+
+    if root.state.status != "": Rectangle { height: 12px; }
+    if root.state.status != "": Text {
+        text: root.state.status;
+        font-family: Theme.mono-font;
+        font-size: 11.5px;
+        color: root.state.problem ? Theme.warning : Theme.text-secondary;
+        wrap: word-wrap;
+    }
+
+    Rectangle { height: 18px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+    Rectangle { height: 18px; }
+    Body { text: ThermalStrings.undervolt; }
+}

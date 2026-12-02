@@ -1,3 +1,4 @@
+pub mod acer;
 pub mod boost;
 pub mod elevation;
 pub mod hardware;

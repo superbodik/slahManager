@@ -5,6 +5,7 @@ use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTAT
 use windows::Win32::System::Threading::GetSystemTimes;
 
 use super::nvidia_smi;
+use crate::acer::{AcerGaming, Sensor};
 
 const GIGABYTE: f64 = 1_073_741_824.0;
 
@@ -25,15 +26,17 @@ impl TelemetryReader {
         }
 
         let gpu = nvidia_smi::read();
+        let acer = AcerGaming::open();
+        let sensor = |sensor: Sensor| acer.as_ref().and_then(|acer| acer.read_sensor(sensor));
 
         Telemetry {
             cpu_load: self.cpu_load(),
-            cpu_temperature: None,
-            cpu_fan_rpm: None,
-            gpu_temperature: gpu.as_ref().and_then(|reading| reading.temperature),
+            cpu_temperature: sensor(Sensor::CpuTemperature),
+            cpu_fan_rpm: sensor(Sensor::CpuFan),
+            gpu_temperature: gpu.as_ref().and_then(|reading| reading.temperature).or_else(|| sensor(Sensor::GpuTemperature)),
             gpu_load: gpu.as_ref().and_then(|reading| reading.load),
             gpu_power_watts: gpu.as_ref().and_then(|reading| reading.power_watts),
-            gpu_fan_rpm: None,
+            gpu_fan_rpm: sensor(Sensor::GpuFan),
             ram_used_gigabytes: (memory.ullTotalPhys - memory.ullAvailPhys) as f64 / GIGABYTE,
             ram_total_gigabytes: memory.ullTotalPhys as f64 / GIGABYTE,
             on_battery: power.ACLineStatus == 0,

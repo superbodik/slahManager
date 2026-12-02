@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Strings } from "../strings.slint";
-import { MetricSet, SettingsState, TabItem, TweakRow, UpdateList, UpdatesState } from "../models.slint";
+import { MetricSet, SettingsState, TabItem, ThermalState, TweakRow, UpdateList, UpdatesState } from "../models.slint";
 import { TabBar } from "../widgets/tab_bar.slint";
 import { PageHeader } from "page_header.slint";
 import { HardwareTab } from "hardware_tab.slint";
@@ -15,6 +15,8 @@ export component SystemPage inherits Rectangle {
     in property <string> cpu-name;
     in property <string> gpu-name;
     in property <MetricSet> metrics;
+    in property <ThermalState> thermal;
+    callback select-thermal(int);
     in property <SettingsState> settings;
     in property <UpdatesState> updates;
     in property <[TweakRow]> patches;
@@ -67,6 +69,8 @@ export component SystemPage inherits Rectangle {
                     cpu-name: root.cpu-name;
                     gpu-name: root.gpu-name;
                     metrics: root.metrics;
+                    thermal: root.thermal;
+                    select-thermal(index) => { root.select-thermal(index); }
                 }
 
                 if root.current-tab == 1: DriversTab {

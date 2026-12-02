@@ -14,6 +14,7 @@ mod shared;
 mod strings;
 mod system;
 mod telemetry;
+mod thermal_page;
 mod tray;
 mod tweak_checks;
 mod updates_page;
@@ -50,6 +51,7 @@ fn main() -> Result<(), slint::PlatformError> {
     settings_page::bind(&ui, &tray_icon, &context);
     updates_page::bind(&ui, &context);
     drivers_page::bind(&ui, &context);
+    thermal_page::bind(&ui, &context);
     telemetry::start(&ui, &context);
     tray::bind(&tray_icon, &ui, &context);
     tray::handle_close(&ui, &context);

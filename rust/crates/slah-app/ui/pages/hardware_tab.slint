@@ -1,7 +1,8 @@
 import { Theme } from "../theme.slint";
 import { Strings } from "../strings.slint";
-import { MetricSet } from "../models.slint";
+import { MetricSet, ThermalState } from "../models.slint";
 import { MetricCell } from "../widgets/metric_cell.slint";
+import { ThermalSection } from "thermal_section.slint";
 import { Label, Mono } from "../widgets/label.slint";
 
 component MetricRow inherits VerticalLayout {
@@ -44,6 +45,8 @@ export component HardwareTab inherits VerticalLayout {
     in property <string> cpu-name;
     in property <string> gpu-name;
     in property <MetricSet> metrics;
+    in property <ThermalState> thermal;
+    callback select-thermal(int);
 
     padding-top: 26px;
     spacing: 30px;
@@ -76,4 +79,9 @@ export component HardwareTab inherits VerticalLayout {
     }
 
     Label { text: root.metrics.power; }
+
+    ThermalSection {
+        state: root.thermal;
+        select(index) => { root.select-thermal(index); }
+    }
 }

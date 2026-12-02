@@ -78,6 +78,19 @@ export struct UpdateList {
     items: [UpdateRow],
 }
 
+export struct ProfileOption {
+    index: int,
+    label: string,
+    selected: bool,
+}
+
+export struct ThermalState {
+    profiles: [ProfileOption],
+    status: string,
+    problem: bool,
+    busy: bool,
+}
+
 export struct TabItem {
     title: string,
     badge: string,
