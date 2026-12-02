@@ -125,6 +125,27 @@ img { display: block; max-width: 100%; height: auto; }
 
 .hero .meta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 24px;
+  max-width: 760px;
+  padding: 14px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-2);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.preview:hover { border-color: #444444; background: var(--surface); }
+
+.preview .label { color: var(--positive); }
+
+.preview-go { margin-left: auto; color: var(--text); white-space: nowrap; }
+
 .shot {
   margin-top: 72px;
   border: 1px solid var(--line-strong);
