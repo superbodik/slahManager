@@ -1,16 +1,222 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
 import { Strings } from "../strings.slint";
+import { BoostOption } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { Switch } from "../widgets/switch.slint";
+import { Label, Body } from "../widgets/label.slint";
 import { PageHeader } from "page_header.slint";
-import { Placeholder } from "placeholder.slint";
+
+component OptionRow inherits VerticalLayout {
+    in property <BoostOption> option;
+    callback toggled(int);
+
+    HorizontalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 40px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 5px;
+
+            Text {
+                text: root.option.title;
+                font-family: Theme.ui-font;
+                font-size: 14px;
+                color: Theme.text;
+            }
+
+            Body { text: root.option.description; }
+        }
+
+        Switch {
+            y: (parent.height - self.height) / 2;
+            checked: root.option.checked;
+            enabled: root.option.enabled;
+            toggled => { root.toggled(root.option.index); }
+        }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}
 
 export component BoostPage inherits Rectangle {
-    VerticalLayout {
-        padding-left: 48px;
-        padding-right: 48px;
-        padding-top: 40px;
-        alignment: start;
+    in property <string> status-title;
+    in property <string> status-detail;
+    in property <bool> status-active;
+    in property <string> fix-status;
+    in property <bool> fixing;
+    in property <[BoostOption]> options;
+    in property <string> vibrance-note;
+    in property <[string]> games;
+    in-out property <string> new-game;
+    callback fix();
+    callback toggle-option(int);
+    callback add-game(string);
+    callback remove-game(string);
 
-        PageHeader { title: Strings.boost-title; }
+    ScrollView {
+        VerticalLayout {
+            padding-left: 48px;
+            padding-right: 48px;
+            padding-top: 40px;
+            padding-bottom: 56px;
 
-        Placeholder { }
+            PageHeader {
+                title: Strings.boost-title;
+                subtitle: Strings.boost-subtitle;
+            }
+
+            Rectangle { height: 32px; }
+
+            Rectangle {
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: root.status-active ? Theme.positive : Theme.line-strong;
+
+                VerticalLayout {
+                    padding: 22px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 4px;
+                            background: root.status-active ? Theme.positive : Theme.text-muted;
+                        }
+
+                        Text {
+                            text: root.status-title;
+                            font-family: Theme.ui-font;
+                            font-size: 18px;
+                            font-weight: 600;
+                            color: Theme.text;
+                            horizontal-stretch: 1;
+                        }
+
+                        Button {
+                            text: Strings.boost-fix;
+                            primary: true;
+                            enabled: !root.fixing;
+                            clicked => { root.fix(); }
+                        }
+                    }
+
+                    Text {
+                        text: root.status-detail;
+                        font-family: Theme.mono-font;
+                        font-size: 11.5px;
+                        color: Theme.text-secondary;
+                        wrap: word-wrap;
+                    }
+
+                    if root.fix-status != "": Text {
+                        text: root.fix-status;
+                        font-family: Theme.mono-font;
+                        font-size: 11.5px;
+                        color: Theme.text-muted;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            Rectangle { height: 36px; }
+            Label { text: Strings.boost-options-label; }
+            Rectangle { height: 8px; }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+
+            for option in root.options: OptionRow {
+                option: option;
+                toggled(index) => { root.toggle-option(index); }
+            }
+
+            if root.vibrance-note != "": Text {
+                text: root.vibrance-note;
+                font-family: Theme.mono-font;
+                font-size: 11px;
+                color: Theme.text-muted;
+                wrap: word-wrap;
+            }
+
+            Rectangle { height: 36px; }
+            Label { text: Strings.boost-games-label; }
+            Rectangle { height: 8px; }
+            Body { text: Strings.boost-games-description; }
+            Rectangle { height: 14px; }
+
+            HorizontalLayout {
+                spacing: 10px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    height: 34px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: input.has-focus ? Theme.text-secondary : Theme.line-strong;
+
+                    input := TextInput {
+                        x: 12px;
+                        width: parent.width - 24px;
+                        height: parent.height;
+                        vertical-alignment: center;
+                        text <=> root.new-game;
+                        font-family: Theme.mono-font;
+                        font-size: 12.5px;
+                        color: Theme.text;
+                        accessible-role: text-input;
+                        accessible-label: Strings.boost-games-label;
+                        accepted => {
+                            root.add-game(self.text);
+                        }
+                    }
+                }
+
+                Button {
+                    text: Strings.boost-games-add;
+                    clicked => { root.add-game(root.new-game); }
+                }
+            }
+
+            Rectangle { height: 6px; }
+            Label { text: Strings.boost-games-example; }
+            Rectangle { height: 10px; }
+
+            for game in root.games: VerticalLayout {
+                Rectangle {
+                    height: 1px;
+                    background: Theme.line;
+                }
+
+                HorizontalLayout {
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+
+                    Text {
+                        text: game;
+                        font-family: Theme.mono-font;
+                        font-size: 12.5px;
+                        color: Theme.text;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+
+                    Button {
+                        text: Strings.boost-games-remove;
+                        clicked => { root.remove-game(game); }
+                    }
+                }
+            }
+        }
     }
 }

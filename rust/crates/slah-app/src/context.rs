@@ -1,11 +1,13 @@
 use std::cell::{Ref, RefCell};
 use std::sync::{Arc, Mutex};
 
+use slah_core::boost::{BoostOptions, BoostState};
 use slah_core::hardware::HardwareProfile;
 use slah_core::localization::Localizer;
 use slah_core::presets::{self, Preset};
 use slah_core::settings::Settings;
 use slah_core::tweaks::Catalog;
+use slah_windows::boost::BoostService;
 use slah_windows::system_language;
 
 use crate::shared::Shared;
@@ -17,12 +19,16 @@ pub struct AppContext {
     hardware: Arc<Mutex<Option<HardwareProfile>>>,
     shared: Arc<Shared>,
     optimization_tab: RefCell<usize>,
+    boost_options: Arc<Mutex<BoostOptions>>,
+    boost: RefCell<BoostService>,
 }
 
 impl AppContext {
     pub fn create() -> Self {
         let settings = Settings::load().unwrap_or_else(|| Settings { language: system_language::preferred(), ..Settings::default() });
         let text = Localizer::new(settings.language);
+        let boost_options = Arc::new(Mutex::new(BoostOptions::from_settings(&settings)));
+        let boost = BoostService::start(boost_options.clone());
 
         Self {
             settings: RefCell::new(settings),
@@ -31,6 +37,8 @@ impl AppContext {
             hardware: Arc::new(Mutex::new(None)),
             shared: Arc::new(Shared::new()),
             optimization_tab: RefCell::new(0),
+            boost_options,
+            boost: RefCell::new(boost),
         }
     }
 
@@ -62,6 +70,28 @@ impl AppContext {
 
     pub fn hardware_slot(&self) -> Arc<Mutex<Option<HardwareProfile>>> {
         self.hardware.clone()
+    }
+
+    pub fn sync_boost_options(&self) {
+        if let Ok(mut options) = self.boost_options.lock() {
+            *options = BoostOptions::from_settings(&self.settings.borrow());
+        }
+    }
+
+    pub fn boost_state(&self) -> BoostState {
+        self.boost.borrow().state()
+    }
+
+    pub fn boost_state_handle(&self) -> Arc<Mutex<BoostState>> {
+        self.boost.borrow().state_handle()
+    }
+
+    pub fn boost_options_handle(&self) -> Arc<Mutex<BoostOptions>> {
+        self.boost_options.clone()
+    }
+
+    pub fn stop_boost(&self) {
+        self.boost.borrow_mut().stop();
     }
 
     pub fn optimization_tab(&self) -> usize {

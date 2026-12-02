@@ -1,6 +1,5 @@
 mod appx;
 mod flag_text;
-mod power_api;
 mod power_plan;
 mod power_setting;
 mod registry;

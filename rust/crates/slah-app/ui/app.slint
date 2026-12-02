@@ -1,13 +1,13 @@
 import { Theme } from "theme.slint";
 import { Strings } from "strings.slint";
-import { MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow } from "models.slint";
+import { BoostOption, MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow } from "models.slint";
 import { Sidebar } from "sidebar.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { BoostPage } from "pages/boost.slint";
 import { OptimizationPage } from "pages/optimization.slint";
 import { SystemPage } from "pages/system.slint";
 
-export { Strings, MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow }
+export { Strings, BoostOption, MetricSet, PresetCard, SpecRow, StatusInfo, TabItem, TweakRow }
 
 export component AppWindow inherits Window {
     in property <string> version;
@@ -20,6 +20,17 @@ export component AppWindow inherits Window {
     in property <[SpecRow]> specs;
     in property <bool> busy;
     in property <string> preset-status;
+
+    in property <string> boost-status-title;
+    in property <string> boost-status-detail;
+    in property <bool> boost-status-active;
+    in property <string> boost-fix-status;
+    in property <bool> boost-fixing;
+    in property <[BoostOption]> boost-options;
+    in property <string> boost-vibrance-note;
+    in property <[string]> boost-games;
+    in-out property <string> boost-new-game;
+    in-out property <int> boost-screen-vibrance: -1;
 
     in property <[TabItem]> optimization-tabs;
     in-out property <int> optimization-tab: 0;
@@ -38,6 +49,10 @@ export component AppWindow inherits Window {
     callback toggle-tweak(string);
     callback system-tab-changed(int);
     callback refresh-tweaks();
+    callback boost-fix();
+    callback boost-toggle-option(int);
+    callback boost-add-game(string);
+    callback boost-remove-game(string);
 
     title: "slahManager";
     icon: @image-url("assets/icon.png");
@@ -72,7 +87,21 @@ export component AppWindow inherits Window {
                 apply-preset(id) => { root.apply-preset(id); }
             }
 
-            if root.current-page == 1: BoostPage { }
+            if root.current-page == 1: BoostPage {
+                status-title: root.boost-status-title;
+                status-detail: root.boost-status-detail;
+                status-active: root.boost-status-active;
+                fix-status: root.boost-fix-status;
+                fixing: root.boost-fixing;
+                options: root.boost-options;
+                vibrance-note: root.boost-vibrance-note;
+                games: root.boost-games;
+                new-game <=> root.boost-new-game;
+                fix => { root.boost-fix(); }
+                toggle-option(index) => { root.boost-toggle-option(index); }
+                add-game(name) => { root.boost-add-game(name); }
+                remove-game(name) => { root.boost-remove-game(name); }
+            }
 
             if root.current-page == 2: OptimizationPage {
                 tabs: root.optimization-tabs;

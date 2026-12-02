@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 
+mod boost;
 mod context;
 mod format;
 mod frame;
@@ -27,10 +28,13 @@ fn main() -> Result<(), slint::PlatformError> {
     overview::bind(&ui, &context);
     optimization::bind(&ui, &context);
     presets::bind(&ui, &context);
+    boost::bind(&ui, &context);
     system::bind(&ui, &context);
     telemetry::start(&ui, &context);
 
     ui.show()?;
     frame::darken(&ui);
-    slint::run_event_loop()
+    let result = slint::run_event_loop();
+    context.stop_boost();
+    result
 }

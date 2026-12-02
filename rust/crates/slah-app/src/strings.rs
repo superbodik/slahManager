@@ -26,6 +26,14 @@ pub fn apply(ui: &AppWindow, text: &Localizer) {
     strings.set_system_title(get("system.title"));
     strings.set_system_subtitle(get("system.subtitle"));
     strings.set_boost_title(get("nav.boost"));
+    strings.set_boost_subtitle(get("boost.subtitle"));
+    strings.set_boost_fix(get("boost.fix.button"));
+    strings.set_boost_options_label(get("boost.section.options"));
+    strings.set_boost_games_label(get("boost.section.games"));
+    strings.set_boost_games_description(get("boost.games.description"));
+    strings.set_boost_games_add(get("boost.games.add"));
+    strings.set_boost_games_remove(get("boost.games.remove"));
+    strings.set_boost_games_example(get("boost.games.example"));
     strings.set_wip_title(get("wip.title"));
     strings.set_wip_text(get("wip.text"));
     strings.set_metric_load(get("hardware.load"));

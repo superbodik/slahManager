@@ -1,4 +1,5 @@
 pub mod backup;
+pub mod boost;
 pub mod clock;
 pub mod hardware;
 pub mod localization;

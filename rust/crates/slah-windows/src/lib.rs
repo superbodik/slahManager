@@ -1,6 +1,11 @@
+pub mod boost;
 pub mod elevation;
 pub mod hardware;
+mod journal;
+mod ntdll;
+mod power_api;
 pub mod powershell;
+mod privilege;
 pub mod process;
 pub mod system_language;
 pub mod telemetry;

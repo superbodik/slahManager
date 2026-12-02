@@ -2,6 +2,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use slah_core::boost::{BoostOptions, BoostState};
 use slah_core::localization::{Language, Localizer};
 use slah_core::telemetry::Telemetry;
 use slah_windows::elevation;
@@ -17,21 +18,22 @@ const INTERVAL: Duration = Duration::from_secs(2);
 pub fn start(ui: &AppWindow, context: &Rc<AppContext>) {
     let reader = Arc::new(Mutex::new(TelemetryReader::default()));
     let language = context.text().language();
-    let boost_enabled = context.settings().game_boost_enabled;
+    let boost = context.boost_state_handle();
+    let options = context.boost_options_handle();
 
-    tick(ui, reader.clone(), language, boost_enabled);
+    tick(ui, reader.clone(), language, boost.clone(), options.clone());
 
     let timer = Timer::default();
     let weak = ui.as_weak();
     timer.start(TimerMode::Repeated, INTERVAL, move || {
         if let Some(ui) = weak.upgrade() {
-            tick(&ui, reader.clone(), language, boost_enabled);
+            tick(&ui, reader.clone(), language, boost.clone(), options.clone());
         }
     });
     std::mem::forget(timer);
 }
 
-fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Language, boost_enabled: bool) {
+fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Language, boost: Arc<Mutex<BoostState>>, options: Arc<Mutex<BoostOptions>>) {
     let weak = ui.as_weak();
     std::thread::spawn(move || {
         let Ok(mut reader) = reader.lock() else {
@@ -39,18 +41,21 @@ fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Language,
         };
         let reading = reader.read();
         drop(reader);
+        let state = boost.lock().map(|state| state.clone()).unwrap_or_default();
+        let enabled = options.lock().map(|options| options.enabled).unwrap_or(false);
 
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = weak.upgrade() {
                 let text = Localizer::new(language);
-                ui.set_status(status(&reading, &text, boost_enabled));
+                ui.set_status(status(&reading, &text, &state, enabled));
                 ui.set_metrics(metrics(&reading, &text));
             }
         });
     });
 }
 
-fn status(reading: &Telemetry, text: &Localizer, boost_enabled: bool) -> StatusInfo {
+fn status(reading: &Telemetry, text: &Localizer, state: &BoostState, enabled: bool) -> StatusInfo {
+    let playing = enabled && state.active && !state.games.is_empty();
     let russian = text.language() == Language::Russian;
     StatusInfo {
         cpu: join(&[
@@ -69,8 +74,13 @@ fn status(reading: &Telemetry, text: &Localizer, boost_enabled: bool) -> StatusI
             format::number(reading.ram_total_gigabytes, 1, russian)
         )
         .into(),
-        boost: text.get(if boost_enabled { "status.boost.waiting" } else { "status.boost.off" }).into(),
-        boost_active: false,
+        boost: if playing {
+            text.format("status.boost.active", &[&state.games.iter().map(|game| game.name.as_str()).collect::<Vec<_>>().join(", ")])
+        } else {
+            text.get(if enabled { "status.boost.waiting" } else { "status.boost.off" })
+        }
+        .into(),
+        boost_active: playing,
         privilege: text.get(if elevation::is_elevated() { "status.admin" } else { "status.user" }).into(),
     }
 }

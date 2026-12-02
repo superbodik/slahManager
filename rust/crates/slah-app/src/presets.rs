@@ -30,6 +30,7 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
     let restore_point = context.settings().create_restore_point;
 
     save_settings(context, &preset);
+    context.sync_boost_options();
     show(ui, context);
     ui.set_busy(true);
 

@@ -1,7 +1,7 @@
 use slah_core::backup::Snapshot;
 use slah_core::tweaks::operations::PowerSettingOperation;
 
-use super::power_api;
+use crate::power_api;
 
 const SCHEME: &str = "scheme";
 const AC: &str = "ac";
