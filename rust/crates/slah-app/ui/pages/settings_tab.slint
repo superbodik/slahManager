@@ -1,0 +1,197 @@
+import { Theme } from "../theme.slint";
+import { SettingsStrings } from "../settings_strings.slint";
+import { SettingsState } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { Switch } from "../widgets/switch.slint";
+import { Label, Body } from "../widgets/label.slint";
+
+component SettingRow inherits VerticalLayout {
+    in property <string> title;
+    in property <string> description;
+
+    HorizontalLayout {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        spacing: 40px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 5px;
+
+            Text {
+                text: root.title;
+                font-family: Theme.ui-font;
+                font-size: 14px;
+                color: Theme.text;
+            }
+
+            Body { text: root.description; }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                @children
+            }
+        }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+export component SettingsTab inherits VerticalLayout {
+    in property <SettingsState> state;
+    callback set-language(int);
+    callback toggle-restore-point();
+    callback toggle-tray();
+    callback toggle-startup();
+    callback revert-request();
+    callback revert-confirm();
+    callback revert-cancel();
+    callback open-logs();
+
+    padding-top: 28px;
+    alignment: start;
+
+    Label { text: SettingsStrings.section-general; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    SettingRow {
+        title: SettingsStrings.language;
+        description: SettingsStrings.language-description;
+
+        Button {
+            text: "Русский";
+            primary: root.state.language == 0;
+            clicked => { root.set-language(0); }
+        }
+
+        Button {
+            text: "English";
+            primary: root.state.language == 1;
+            clicked => { root.set-language(1); }
+        }
+    }
+
+    SettingRow {
+        title: SettingsStrings.restore-point;
+        description: SettingsStrings.restore-point-description;
+
+        Switch {
+            checked: root.state.restore-point;
+            toggled => { root.toggle-restore-point(); }
+        }
+    }
+
+    SettingRow {
+        title: SettingsStrings.tray;
+        description: SettingsStrings.tray-description;
+
+        Switch {
+            checked: root.state.run-in-tray;
+            toggled => { root.toggle-tray(); }
+        }
+    }
+
+    SettingRow {
+        title: SettingsStrings.startup;
+        description: SettingsStrings.startup-description;
+
+        Switch {
+            checked: root.state.startup;
+            enabled: !root.state.startup-busy && root.state.elevated;
+            toggled => { root.toggle-startup(); }
+        }
+    }
+
+    Rectangle { height: 36px; }
+    Label { text: SettingsStrings.section-maintenance; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    SettingRow {
+        title: SettingsStrings.revert;
+        description: SettingsStrings.revert-description;
+
+        if root.state.confirm == "": Button {
+            text: SettingsStrings.revert-button;
+            enabled: !root.state.reverting;
+            clicked => { root.revert-request(); }
+        }
+
+        if root.state.confirm != "": Button {
+            text: root.state.confirm;
+            primary: true;
+            clicked => { root.revert-confirm(); }
+        }
+
+        if root.state.confirm != "": Button {
+            text: SettingsStrings.cancel;
+            clicked => { root.revert-cancel(); }
+        }
+    }
+
+    SettingRow {
+        title: SettingsStrings.logs;
+        description: SettingsStrings.logs-description;
+
+        Button {
+            text: SettingsStrings.logs-button;
+            clicked => { root.open-logs(); }
+        }
+    }
+
+    if root.state.status != "": Rectangle { height: 14px; }
+    if root.state.status != "": Text {
+        text: root.state.status;
+        font-family: Theme.mono-font;
+        font-size: 11.5px;
+        color: Theme.text-secondary;
+        wrap: word-wrap;
+    }
+
+    Rectangle { height: 36px; }
+    Label { text: SettingsStrings.section-about; }
+    Rectangle { height: 12px; }
+
+    HorizontalLayout {
+        spacing: 24px;
+        alignment: start;
+
+        Body { text: SettingsStrings.version; }
+        Text {
+            text: root.state.version;
+            font-family: Theme.mono-font;
+            font-size: 12px;
+            color: Theme.text;
+        }
+    }
+
+    Rectangle { height: 8px; }
+
+    HorizontalLayout {
+        spacing: 24px;
+        alignment: start;
+
+        Body { text: SettingsStrings.data; }
+        Text {
+            text: root.state.data;
+            font-family: Theme.mono-font;
+            font-size: 12px;
+            color: Theme.text;
+        }
+    }
+}

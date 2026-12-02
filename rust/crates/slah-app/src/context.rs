@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use slah_core::boost::{BoostOptions, BoostState};
 use slah_core::hardware::HardwareProfile;
-use slah_core::localization::Localizer;
+use slah_core::localization::{Language, Localizer};
 use slah_core::presets::{self, Preset};
 use slah_core::settings::Settings;
 use slah_core::tweaks::Catalog;
@@ -21,6 +21,7 @@ pub struct AppContext {
     optimization_tab: RefCell<usize>,
     boost_options: Arc<Mutex<BoostOptions>>,
     boost: RefCell<BoostService>,
+    language: Arc<Mutex<Language>>,
 }
 
 impl AppContext {
@@ -29,6 +30,7 @@ impl AppContext {
         let text = Localizer::new(settings.language);
         let boost_options = Arc::new(Mutex::new(BoostOptions::from_settings(&settings)));
         let boost = BoostService::start(boost_options.clone());
+        let language = Arc::new(Mutex::new(settings.language));
 
         Self {
             settings: RefCell::new(settings),
@@ -39,6 +41,7 @@ impl AppContext {
             optimization_tab: RefCell::new(0),
             boost_options,
             boost: RefCell::new(boost),
+            language,
         }
     }
 
@@ -92,6 +95,18 @@ impl AppContext {
 
     pub fn stop_boost(&self) {
         self.boost.borrow_mut().stop();
+    }
+
+    pub fn set_language(&self, language: Language) {
+        self.update_settings(|settings| settings.language = language);
+        *self.text.borrow_mut() = Localizer::new(language);
+        if let Ok(mut current) = self.language.lock() {
+            *current = language;
+        }
+    }
+
+    pub fn language_handle(&self) -> Arc<Mutex<Language>> {
+        self.language.clone()
     }
 
     pub fn optimization_tab(&self) -> usize {

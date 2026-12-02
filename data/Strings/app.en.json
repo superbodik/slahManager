@@ -46,5 +46,8 @@
   "preset.done.failed": "Preset “{0}”: {1} applied, failed: {2}. Boost options are saved.",
   "error.protected": "Windows does not let programs change this setting (system protection). It can only be switched by hand in Windows Settings.",
   "error.needsAdmin": "Administrator rights are needed.",
-  "unit.gb": "GB"
+  "unit.gb": "GB",
+  "settings.cancel": "Cancel",
+  "settings.confirmShort": "Confirm ({0})",
+  "settings.status.startupWorking": "Changing startup…"
 }

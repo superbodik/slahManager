@@ -46,5 +46,8 @@
   "preset.done.failed": "Пресет «{0}»: применено {1}, не удалось: {2}. Опции буста сохранены.",
   "error.protected": "Windows не даёт программам менять эту настройку (защита системы). Её можно переключить только вручную в Параметрах Windows.",
   "error.needsAdmin": "Нужны права администратора.",
-  "unit.gb": "ГБ"
+  "unit.gb": "ГБ",
+  "settings.cancel": "Отмена",
+  "settings.confirmShort": "Подтвердить ({0})",
+  "settings.status.startupWorking": "Меняю автозапуск…"
 }

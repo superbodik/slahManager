@@ -9,6 +9,7 @@ slah-core.workspace = true
 wmi.workspace = true
 winreg = "0.56"
 base64 = "0.23"
+sha2 = "0.11"
 serde_json.workspace = true
 serde.workspace = true
 

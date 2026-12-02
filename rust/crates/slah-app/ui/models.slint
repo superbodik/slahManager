@@ -31,6 +31,20 @@ export struct BoostOption {
     enabled: bool,
 }
 
+export struct SettingsState {
+    language: int,
+    restore-point: bool,
+    run-in-tray: bool,
+    startup: bool,
+    startup-busy: bool,
+    elevated: bool,
+    reverting: bool,
+    confirm: string,
+    status: string,
+    version: string,
+    data: string,
+}
+
 export struct TabItem {
     title: string,
     badge: string,

@@ -17,23 +17,23 @@ const INTERVAL: Duration = Duration::from_secs(2);
 
 pub fn start(ui: &AppWindow, context: &Rc<AppContext>) {
     let reader = Arc::new(Mutex::new(TelemetryReader::default()));
-    let language = context.text().language();
+    let language = context.language_handle();
     let boost = context.boost_state_handle();
     let options = context.boost_options_handle();
 
-    tick(ui, reader.clone(), language, boost.clone(), options.clone());
+    tick(ui, reader.clone(), language.clone(), boost.clone(), options.clone());
 
     let timer = Timer::default();
     let weak = ui.as_weak();
     timer.start(TimerMode::Repeated, INTERVAL, move || {
         if let Some(ui) = weak.upgrade() {
-            tick(&ui, reader.clone(), language, boost.clone(), options.clone());
+            tick(&ui, reader.clone(), language.clone(), boost.clone(), options.clone());
         }
     });
     std::mem::forget(timer);
 }
 
-fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Language, boost: Arc<Mutex<BoostState>>, options: Arc<Mutex<BoostOptions>>) {
+fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Arc<Mutex<Language>>, boost: Arc<Mutex<BoostState>>, options: Arc<Mutex<BoostOptions>>) {
     let weak = ui.as_weak();
     std::thread::spawn(move || {
         let Ok(mut reader) = reader.lock() else {
@@ -46,7 +46,8 @@ fn tick(ui: &AppWindow, reader: Arc<Mutex<TelemetryReader>>, language: Language,
 
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(ui) = weak.upgrade() {
-                let text = Localizer::new(language);
+                let current = language.lock().map(|value| *value).unwrap_or_default();
+                let text = Localizer::new(current);
                 ui.set_status(status(&reading, &text, &state, enabled));
                 ui.set_metrics(metrics(&reading, &text));
             }

@@ -131,7 +131,7 @@ fn save_settings(context: &AppContext, preset: &Preset) {
     });
 }
 
-fn show(ui: &AppWindow, context: &AppContext) {
+pub fn show(ui: &AppWindow, context: &AppContext) {
     let text = context.text();
     let active = context.settings().active_preset.clone();
 

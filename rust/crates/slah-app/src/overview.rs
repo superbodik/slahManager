@@ -10,26 +10,34 @@ use crate::{AppWindow, SpecRow};
 
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
     let weak = ui.as_weak();
+    let render_context = context.clone();
+    ui.on_hardware_ready(move || {
+        if let Some(ui) = weak.upgrade() {
+            render(&ui, &render_context);
+        }
+    });
+
     let slot = context.hardware_slot();
     let shared = context.shared();
-    let checks_ui = ui.as_weak();
-    let russian = context.text().language() == Language::Russian;
-
+    let weak = ui.as_weak();
     std::thread::spawn(move || {
         let profile = slah_windows::hardware::scan();
         if let Ok(mut stored) = slot.lock() {
             *stored = Some(profile.clone());
         }
-        crate::tweak_checks::start(shared, &profile, checks_ui);
-
-        let _ = slint::invoke_from_event_loop(move || {
-            let Some(ui) = weak.upgrade() else {
-                return;
-            };
-            let text = Localizer::new(if russian { Language::Russian } else { Language::English });
-            show(&ui, &profile, &text);
-        });
+        crate::tweak_checks::start(shared, &profile, weak.clone());
+        let _ = weak.upgrade_in_event_loop(|ui| ui.invoke_hardware_ready());
     });
+}
+
+pub fn render(ui: &AppWindow, context: &AppContext) {
+    let slot = context.hardware_slot();
+    let Ok(stored) = slot.lock() else {
+        return;
+    };
+    if let Some(profile) = stored.as_ref() {
+        show(ui, profile, &context.text());
+    }
 }
 
 fn show(ui: &AppWindow, profile: &HardwareProfile, text: &Localizer) {

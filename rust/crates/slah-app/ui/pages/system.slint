@@ -1,10 +1,11 @@
 import { ScrollView } from "std-widgets.slint";
 import { Strings } from "../strings.slint";
-import { MetricSet, TabItem } from "../models.slint";
+import { MetricSet, SettingsState, TabItem } from "../models.slint";
 import { TabBar } from "../widgets/tab_bar.slint";
 import { PageHeader } from "page_header.slint";
 import { HardwareTab } from "hardware_tab.slint";
 import { Placeholder } from "placeholder.slint";
+import { SettingsTab } from "settings_tab.slint";
 
 export component SystemPage inherits Rectangle {
     in property <[TabItem]> tabs;
@@ -12,7 +13,16 @@ export component SystemPage inherits Rectangle {
     in property <string> cpu-name;
     in property <string> gpu-name;
     in property <MetricSet> metrics;
+    in property <SettingsState> settings;
     callback select-tab(int);
+    callback set-language(int);
+    callback toggle-restore-point();
+    callback toggle-tray();
+    callback toggle-startup();
+    callback revert-request();
+    callback revert-confirm();
+    callback revert-cancel();
+    callback open-logs();
 
     VerticalLayout {
         padding-left: 48px;
@@ -43,7 +53,19 @@ export component SystemPage inherits Rectangle {
                     metrics: root.metrics;
                 }
 
-                if root.current-tab != 0: Placeholder { }
+                if root.current-tab == 4: SettingsTab {
+                    state: root.settings;
+                    set-language(index) => { root.set-language(index); }
+                    toggle-restore-point => { root.toggle-restore-point(); }
+                    toggle-tray => { root.toggle-tray(); }
+                    toggle-startup => { root.toggle-startup(); }
+                    revert-request => { root.revert-request(); }
+                    revert-confirm => { root.revert-confirm(); }
+                    revert-cancel => { root.revert-cancel(); }
+                    open-logs => { root.open-logs(); }
+                }
+
+                if root.current-tab != 0 && root.current-tab != 4: Placeholder { }
             }
         }
     }

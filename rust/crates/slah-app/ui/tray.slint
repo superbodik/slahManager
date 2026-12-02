@@ -1,0 +1,23 @@
+export component AppTray inherits SystemTrayIcon {
+    in property <string> open-text;
+    in property <string> exit-text;
+    callback open-requested();
+    callback exit-requested();
+
+    icon: @image-url("assets/icon.png");
+    tooltip: "slahManager";
+
+    clicked => { root.open-requested(); }
+
+    Menu {
+        MenuItem {
+            title: root.open-text;
+            activated => { root.open-requested(); }
+        }
+
+        MenuItem {
+            title: root.exit-text;
+            activated => { root.exit-requested(); }
+        }
+    }
+}
