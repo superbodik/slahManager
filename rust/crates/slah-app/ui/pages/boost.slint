@@ -1,7 +1,8 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Strings } from "../strings.slint";
-import { BoostOption } from "../models.slint";
+import { BoostOption, PingState, RouteState } from "../models.slint";
+import { NetworkSection } from "network_section.slint";
 import { Button } from "../widgets/button.slint";
 import { Switch } from "../widgets/switch.slint";
 import { Label, Body } from "../widgets/label.slint";
@@ -54,6 +55,10 @@ export component BoostPage inherits Rectangle {
     in property <string> vibrance-note;
     in property <[string]> games;
     in-out property <string> new-game;
+    in property <PingState> ping;
+    in property <RouteState> route;
+    callback check-ping();
+    callback check-route();
     callback fix();
     callback toggle-option(int);
     callback add-game(string);
@@ -147,6 +152,14 @@ export component BoostPage inherits Rectangle {
                 font-size: 11px;
                 color: Theme.text-muted;
                 wrap: word-wrap;
+            }
+
+            Rectangle { height: 36px; }
+            NetworkSection {
+                ping: root.ping;
+                route: root.route;
+                check-ping => { root.check-ping(); }
+                check-route => { root.check-route(); }
             }
 
             Rectangle { height: 36px; }

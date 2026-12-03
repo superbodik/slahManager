@@ -5,6 +5,7 @@ pub mod hardware;
 pub mod instance;
 mod journal;
 pub mod local_time;
+pub mod network;
 mod ntdll;
 mod power_api;
 pub mod powershell;

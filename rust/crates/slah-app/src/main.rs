@@ -5,6 +5,7 @@ mod context;
 mod drivers_page;
 mod format;
 mod frame;
+mod network_page;
 mod optimization;
 mod overview;
 mod presets;
@@ -52,6 +53,7 @@ fn main() -> Result<(), slint::PlatformError> {
     updates_page::bind(&ui, &context);
     drivers_page::bind(&ui, &context);
     thermal_page::bind(&ui, &context);
+    network_page::bind(&ui, &context);
     telemetry::start(&ui, &context);
     tray::bind(&tray_icon, &ui, &context);
     tray::handle_close(&ui, &context);

@@ -91,6 +91,43 @@ export struct ThermalState {
     busy: bool,
 }
 
+export struct PingState {
+    button: string,
+    busy: bool,
+    connection: string,
+    router: string,
+    internet: string,
+    advice: string,
+}
+
+export struct RegionRow {
+    name: string,
+    ping: string,
+    loss: string,
+    best: bool,
+}
+
+export struct HopRow {
+    number: string,
+    address: string,
+    zone: string,
+    ping: string,
+    loss: string,
+    problem: bool,
+}
+
+export struct RouteState {
+    button: string,
+    busy: bool,
+    status: string,
+    verdict-title: string,
+    verdict-text: string,
+    problem: bool,
+    regions: [RegionRow],
+    hops-label: string,
+    hops: [HopRow],
+}
+
 export struct TabItem {
     title: string,
     badge: string,

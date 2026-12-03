@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Strings } from "strings.slint";
-import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, ProfileOption, TabItem, ThermalState, TweakRow, UpdateList, UpdateRow, UpdatesState } from "models.slint";
+import { BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, HopRow, PingState, ProfileOption, RegionRow, RouteState, TabItem, ThermalState, TweakRow, UpdateList, UpdateRow, UpdatesState } from "models.slint";
 import { Sidebar } from "sidebar.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { BoostPage } from "pages/boost.slint";
@@ -11,8 +11,9 @@ import { SettingsStrings } from "settings_strings.slint";
 import { UpdateStrings } from "update_strings.slint";
 import { DriverStrings } from "driver_strings.slint";
 import { ThermalStrings } from "thermal_strings.slint";
+import { NetworkStrings } from "network_strings.slint";
 
-export { Strings, SettingsStrings, UpdateStrings, DriverStrings, ThermalStrings, ThermalState, ProfileOption, UpdateList, UpdateRow, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
+export { Strings, SettingsStrings, UpdateStrings, DriverStrings, ThermalStrings, NetworkStrings, PingState, RouteState, RegionRow, HopRow, ThermalState, ProfileOption, UpdateList, UpdateRow, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
 
 export component AppWindow inherits Window {
     in property <string> version;
@@ -48,6 +49,8 @@ export component AppWindow inherits Window {
     in property <string> gpu-name;
     in property <MetricSet> metrics;
     in property <ThermalState> thermal;
+    in property <PingState> ping;
+    in property <RouteState> route;
     in property <SettingsState> settings;
     in property <UpdatesState> updates;
     in property <[TweakRow]> patches;
@@ -84,6 +87,9 @@ export component AppWindow inherits Window {
     callback drivers-changed();
     callback select-thermal(int);
     callback thermal-changed();
+    callback check-ping();
+    callback check-route();
+    callback network-changed();
     callback boost-fix();
     callback boost-toggle-option(int);
     callback boost-add-game(string);
@@ -123,6 +129,10 @@ export component AppWindow inherits Window {
             }
 
             if root.current-page == 1: BoostPage {
+                ping: root.ping;
+                route: root.route;
+                check-ping => { root.check-ping(); }
+                check-route => { root.check-route(); }
                 status-title: root.boost-status-title;
                 status-detail: root.boost-status-detail;
                 status-active: root.boost-status-active;

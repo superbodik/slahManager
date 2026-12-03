@@ -1,0 +1,190 @@
+import { Theme } from "../theme.slint";
+import { NetworkStrings } from "../network_strings.slint";
+import { PingState, RouteState } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { Label, Body, Mono } from "../widgets/label.slint";
+
+component Header inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> description;
+    in property <string> button;
+    in property <bool> busy;
+    callback clicked();
+
+    padding-top: 18px;
+    padding-bottom: 18px;
+    spacing: 24px;
+
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 5px;
+
+        Text {
+            text: root.title;
+            font-family: Theme.ui-font;
+            font-size: 14px;
+            color: Theme.text;
+        }
+
+        Body { text: root.description; }
+    }
+
+    VerticalLayout {
+        alignment: start;
+
+        Button {
+            text: root.button;
+            enabled: !root.busy;
+            clicked => { root.clicked(); }
+        }
+    }
+}
+
+component Columns inherits HorizontalLayout {
+    in property <string> first;
+    in property <string> second;
+    in property <string> third;
+    in property <string> fourth;
+    in property <string> fifth;
+    in property <color> tint: Theme.text-secondary;
+    in property <bool> wide: false;
+
+    spacing: 12px;
+    height: 20px;
+
+    if !root.wide: Mono {
+        text: root.first;
+        width: 28px;
+        color: root.tint;
+    }
+
+    Mono {
+        text: root.second;
+        horizontal-stretch: 1;
+        color: root.tint;
+    }
+
+    if !root.wide: Mono {
+        text: root.third;
+        width: 90px;
+        color: Theme.text-muted;
+    }
+
+    Mono {
+        text: root.fourth;
+        width: 80px;
+        horizontal-alignment: right;
+        color: root.tint;
+    }
+
+    Mono {
+        text: root.fifth;
+        width: 100px;
+        horizontal-alignment: right;
+        color: root.tint;
+    }
+}
+
+export component NetworkSection inherits VerticalLayout {
+    in property <PingState> ping;
+    in property <RouteState> route;
+    callback check-ping();
+    callback check-route();
+
+    Label { text: NetworkStrings.ping-label; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    Header {
+        title: NetworkStrings.ping-title;
+        description: NetworkStrings.ping-description;
+        button: root.ping.button;
+        busy: root.ping.busy;
+        clicked => { root.check-ping(); }
+    }
+
+    if root.ping.connection != "": VerticalLayout {
+        spacing: 5px;
+        padding-bottom: 18px;
+
+        Label { text: root.ping.connection; }
+        Mono { text: root.ping.router; color: Theme.text; }
+        Mono { text: root.ping.internet; color: Theme.text; }
+        Body { text: root.ping.advice; }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    Rectangle { height: 36px; }
+    Label { text: NetworkStrings.route-label; }
+    Rectangle { height: 8px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+
+    Header {
+        title: NetworkStrings.route-title;
+        description: NetworkStrings.route-description;
+        button: root.route.button;
+        busy: root.route.busy;
+        clicked => { root.check-route(); }
+    }
+
+    if root.route.status != "": Mono { text: root.route.status; }
+    if root.route.status != "": Rectangle { height: 14px; }
+
+    if root.route.verdict-title != "": VerticalLayout {
+        spacing: 6px;
+        padding-bottom: 18px;
+
+        Text {
+            text: root.route.verdict-title;
+            font-family: Theme.ui-font;
+            font-size: 16px;
+            color: root.route.problem ? Theme.warning : Theme.positive;
+        }
+
+        Body { text: root.route.verdict-text; }
+    }
+
+    if root.route.regions.length > 0: Label { text: NetworkStrings.regions-label; }
+    if root.route.regions.length > 0: Rectangle { height: 8px; }
+    for region in root.route.regions: Columns {
+        wide: true;
+        second: region.name;
+        fourth: region.ping;
+        fifth: region.loss;
+        tint: region.best ? Theme.text : Theme.text-secondary;
+    }
+
+    if root.route.hops.length > 0: Rectangle { height: 18px; }
+    if root.route.hops.length > 0: Label { text: root.route.hops-label; }
+    if root.route.hops.length > 0: Rectangle { height: 8px; }
+    for hop in root.route.hops: Columns {
+        first: hop.number;
+        second: hop.address;
+        third: hop.zone;
+        fourth: hop.ping;
+        fifth: hop.loss;
+        tint: hop.problem ? Theme.warning : Theme.text-secondary;
+    }
+
+    if root.route.hops.length > 0: Rectangle { height: 10px; }
+    if root.route.hops.length > 0: Label {
+        text: NetworkStrings.hint;
+        wrap: word-wrap;
+    }
+
+    Rectangle { height: 18px; }
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}

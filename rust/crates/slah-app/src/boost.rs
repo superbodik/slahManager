@@ -76,7 +76,7 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
     let weak = ui.as_weak();
     std::thread::spawn(move || {
         let percent = VibranceBooster::screen_percent();
-        let _ = weak.upgrade_in_event_loop(move |ui| ui.set_boost_screen_vibrance(percent.unwrap_or(-1)));
+        let _ = weak.upgrade_in_event_loop(move |ui| ui.set_boost_screen_vibrance(percent.unwrap_or(-2)));
     });
 }
 
@@ -124,12 +124,17 @@ pub fn render_options(ui: &AppWindow, context: &AppContext) {
         })
         .collect();
     ui.set_boost_options(ModelRc::new(VecModel::from(rows)));
+    show_vibrance(ui, &text);
+}
 
+fn show_vibrance(ui: &AppWindow, text: &Localizer) {
     let screen = ui.get_boost_screen_vibrance();
     ui.set_boost_vibrance_note(if screen >= 0 {
         text.format("boost.vibrance.now", &[&screen.to_string()]).into()
-    } else {
+    } else if screen == -2 {
         text.get("boost.vibrance.unsupported").into()
+    } else {
+        SharedString::new()
     });
 }
 
@@ -145,6 +150,7 @@ fn show_state(ui: &AppWindow, context: &AppContext, state: &BoostState) {
     ui.set_boost_status_title(title.into());
     ui.set_boost_status_detail(detail.into());
     ui.set_boost_status_active(state.active && !state.games.is_empty());
+    show_vibrance(ui, &text);
 }
 
 pub fn describe(state: &BoostState, enabled: bool, text: &Localizer) -> (String, String) {
