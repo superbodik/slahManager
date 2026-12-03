@@ -1,4 +1,8 @@
+use std::sync::Mutex;
+
 use slah_core::updates::{UpdateClient, is_newer};
+
+static DATA_FOLDER: Mutex<()> = Mutex::new(());
 
 #[test]
 fn compares_versions_numerically() {
@@ -12,6 +16,7 @@ fn compares_versions_numerically() {
 #[test]
 #[ignore = "needs network access to the update server"]
 fn the_live_manifest_is_signed_and_parses() {
+    let _guard = DATA_FOLDER.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let data = std::env::temp_dir().join(format!("slah-update-test-{}", std::process::id()));
     unsafe { std::env::set_var("SLAHMANAGER_DATA", &data) };
 
@@ -26,6 +31,7 @@ fn the_live_manifest_is_signed_and_parses() {
 #[test]
 #[ignore = "downloads the published release from the update server"]
 fn the_published_release_downloads_and_matches_the_manifest() {
+    let _guard = DATA_FOLDER.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let data = std::env::temp_dir().join(format!("slah-download-test-{}", std::process::id()));
     unsafe { std::env::set_var("SLAHMANAGER_DATA", &data) };
 
