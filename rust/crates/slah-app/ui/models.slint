@@ -128,6 +128,42 @@ export struct RouteState {
     hops: [HopRow],
 }
 
+export struct SetupOption {
+    title: string,
+    description: string,
+    checked: bool,
+}
+
+export struct SetupText {
+    title: string,
+    subtitle: string,
+    status: string,
+    problem: bool,
+    primary: string,
+    secondary: string,
+    busy: bool,
+}
+
+export struct WelcomeText {
+    step-label: string,
+    next: string,
+    back: string,
+    hello-label: string,
+    hello-title: string,
+    hello-subtitle: string,
+    language-label: string,
+    account-label: string,
+    account-title: string,
+    account-subtitle: string,
+    name-label: string,
+    password-label: string,
+    confirm-label: string,
+    account-hint: string,
+    setup-label: string,
+    setup-title: string,
+    setup-subtitle: string,
+}
+
 export struct TabItem {
     title: string,
     badge: string,

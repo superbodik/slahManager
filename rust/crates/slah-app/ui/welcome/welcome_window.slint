@@ -1,0 +1,203 @@
+import { Theme } from "../theme.slint";
+import { SetupOption, WelcomeText } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { ToggleRow } from "../widgets/toggle_row.slint";
+import { TextField } from "../widgets/text_field.slint";
+import { Label, Body, Mono, Heading } from "../widgets/label.slint";
+
+component Field inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> secret;
+    in-out property <string> text;
+    callback edited();
+    callback accepted();
+
+    spacing: 16px;
+
+    Label {
+        text: root.label;
+        width: 124px;
+        vertical-alignment: center;
+    }
+
+    TextField {
+        width: 340px;
+        label: root.label;
+        secret: root.secret;
+        text <=> root.text;
+        edited => { root.edited(); }
+        accepted => { root.accepted(); }
+    }
+
+    Rectangle { horizontal-stretch: 1; }
+}
+
+export component WelcomeWindow inherits Window {
+    in property <WelcomeText> content;
+    in property <int> page;
+    in property <int> step;
+    in property <int> step-count;
+    in property <int> language;
+    in property <string> error;
+    in property <bool> busy;
+    in property <[SetupOption]> options;
+    in-out property <string> account-name;
+    in-out property <string> password;
+    in-out property <string> confirmation;
+    callback set-language(int);
+    callback toggle(int);
+    callback edited();
+    callback next();
+    callback back();
+    callback account-saved();
+
+    title: "slahManager";
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 900px;
+    preferred-height: 640px;
+    min-width: 820px;
+    min-height: 600px;
+    background: Theme.background;
+    default-font-family: Theme.ui-font;
+
+    VerticalLayout {
+        padding-left: 72px;
+        padding-right: 72px;
+        padding-top: 32px;
+        padding-bottom: 36px;
+
+        Mono { text: "slahManager   " + root.content.step-label; color: Theme.text-muted; }
+        Rectangle { height: 34px; }
+
+        if root.page == 0: VerticalLayout {
+            alignment: start;
+
+            Label { text: root.content.hello-label; }
+            Rectangle { height: 16px; }
+            Heading {
+                text: root.content.hello-title;
+                font-size: 42px;
+                wrap: word-wrap;
+            }
+            Rectangle { height: 14px; }
+            Body {
+                text: root.content.hello-subtitle;
+                font-size: 14px;
+            }
+            Rectangle { height: 44px; }
+            Label { text: root.content.language-label; }
+            Rectangle { height: 10px; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+
+                Button {
+                    text: "Русский";
+                    primary: root.language == 0;
+                    clicked => { root.set-language(0); }
+                }
+
+                Button {
+                    text: "English";
+                    primary: root.language == 1;
+                    clicked => { root.set-language(1); }
+                }
+            }
+        }
+
+        if root.page == 1: VerticalLayout {
+            alignment: start;
+
+            Label { text: root.content.account-label; }
+            Rectangle { height: 16px; }
+            Heading { text: root.content.account-title; }
+            Rectangle { height: 10px; }
+            Body { text: root.content.account-subtitle; }
+            Rectangle { height: 28px; }
+
+            VerticalLayout {
+                spacing: 12px;
+
+                Field {
+                    label: root.content.name-label;
+                    text <=> root.account-name;
+                    edited => { root.edited(); }
+                    accepted => { root.next(); }
+                }
+
+                Field {
+                    label: root.content.password-label;
+                    secret: true;
+                    text <=> root.password;
+                    edited => { root.edited(); }
+                    accepted => { root.next(); }
+                }
+
+                Field {
+                    label: root.content.confirm-label;
+                    secret: true;
+                    text <=> root.confirmation;
+                    edited => { root.edited(); }
+                    accepted => { root.next(); }
+                }
+            }
+
+            Rectangle { height: 14px; }
+            Mono { text: root.content.account-hint; color: Theme.text-muted; }
+            Rectangle { height: 10px; }
+            Mono { text: root.error; color: Theme.danger; wrap: word-wrap; }
+        }
+
+        if root.page == 2: VerticalLayout {
+            alignment: start;
+
+            Label { text: root.content.setup-label; }
+            Rectangle { height: 16px; }
+            Heading { text: root.content.setup-title; }
+            Rectangle { height: 10px; }
+            Body { text: root.content.setup-subtitle; }
+            Rectangle { height: 20px; }
+            Rectangle {
+                height: 1px;
+                background: Theme.line;
+            }
+
+            for option[index] in root.options: ToggleRow {
+                title: option.title;
+                description: option.description;
+                checked: option.checked;
+                toggled => { root.toggle(index); }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        HorizontalLayout {
+            spacing: 6px;
+            height: 34px;
+
+            for marker[index] in root.step-count: Rectangle {
+                width: 28px;
+                height: 2px;
+                y: (parent.height - self.height) / 2;
+                background: index <= root.step ? Theme.accent : Theme.line-strong;
+            }
+
+            Rectangle { horizontal-stretch: 1; }
+
+            if root.step > 0: Button {
+                text: root.content.back;
+                enabled: !root.busy;
+                clicked => { root.back(); }
+            }
+
+            Button {
+                text: root.content.next;
+                primary: true;
+                min-width: 132px;
+                enabled: !root.busy;
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

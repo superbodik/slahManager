@@ -1,0 +1,50 @@
+import { Theme } from "../theme.slint";
+import { Switch } from "switch.slint";
+import { Body } from "label.slint";
+
+export component ToggleRow inherits VerticalLayout {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled();
+
+    vertical-stretch: 0;
+
+    HorizontalLayout {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 32px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+
+            Text {
+                text: root.title;
+                font-family: Theme.ui-font;
+                font-size: 14px;
+                color: Theme.text;
+            }
+
+            Body { text: root.description; }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            Switch {
+                checked: root.checked;
+                enabled: root.enabled;
+                accessible-label: root.title;
+                toggled => { root.toggled(); }
+            }
+        }
+    }
+
+    Rectangle {
+        height: 1px;
+        background: Theme.line;
+    }
+}

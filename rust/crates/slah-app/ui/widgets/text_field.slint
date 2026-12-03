@@ -1,0 +1,36 @@
+import { Theme } from "../theme.slint";
+
+export component TextField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> label;
+    in property <bool> secret: false;
+    callback edited();
+    callback accepted();
+
+    height: 34px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.text-secondary : Theme.line-strong;
+
+    input := TextInput {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        vertical-alignment: center;
+        single-line: true;
+        input-type: root.secret ? InputType.password : InputType.text;
+        text <=> root.text;
+        font-family: Theme.mono-font;
+        font-size: 12.5px;
+        color: Theme.text;
+        accessible-role: text-input;
+        accessible-label: root.label;
+        accessible-value: root.secret ? "" : self.text;
+        accessible-action-set-value(value) => {
+            self.text = value;
+            root.edited();
+        }
+        edited => { root.edited(); }
+        accepted => { root.accepted(); }
+    }
+}

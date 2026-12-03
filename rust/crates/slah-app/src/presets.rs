@@ -6,7 +6,7 @@ use slah_core::presets::Preset;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 use crate::context::AppContext;
-use crate::{thermal_page, tweak_checks};
+use crate::{thermal_page, tweak_batch};
 use crate::{AppWindow, PresetCard};
 
 pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
@@ -77,33 +77,7 @@ fn run(ui: &AppWindow, context: &Rc<AppContext>, preset: Preset) {
     std::thread::spawn(move || {
         shared.restore_point.ensure(restore_point);
         let total = pending.len();
-        let mut failed: Vec<String> = Vec::new();
-
-        for (index, id) in pending.iter().enumerate() {
-            let Some(tweak) = shared.catalog.find(id).cloned() else {
-                continue;
-            };
-            let display = names.get(id).cloned().unwrap_or_else(|| id.clone());
-            let message = progress_template
-                .replace("{0}", &(index + 1).to_string())
-                .replace("{1}", &total.to_string())
-                .replace("{2}", &display);
-            let _ = weak.upgrade_in_event_loop(move |ui| ui.set_preset_status(message.into()));
-
-            shared.update(id, |state| state.busy = true);
-            tweak_checks::refresh(&weak);
-            let result = shared.engine.apply(&tweak);
-            let applied = shared.engine.is_applied(&tweak);
-            if result.is_err() || !applied {
-                failed.push(display);
-            }
-            shared.update(id, |state| {
-                state.busy = false;
-                state.applied = applied;
-                state.error = result.err().unwrap_or_default();
-            });
-            tweak_checks::refresh(&weak);
-        }
+        let failed = tweak_batch::apply(&shared, &weak, &pending, &names, &progress_template);
 
         let done = total - failed.len();
         log::info(&format!("Preset finished: {done} applied, {} failed", failed.len()));

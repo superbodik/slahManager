@@ -29,8 +29,8 @@ pub fn restore(ui: &Weak<AppWindow>) {
         return;
     }
     ui.window().set_minimized(false);
-    frame::darken(&ui);
-    frame::bring_to_front(&ui);
+    frame::darken(ui.window());
+    frame::bring_to_front(ui.window());
 }
 
 pub fn handle_close(ui: &AppWindow, context: &Rc<AppContext>) {

@@ -1,0 +1,74 @@
+import { Theme } from "../theme.slint";
+import { SetupOption, SetupText } from "../models.slint";
+import { Button } from "../widgets/button.slint";
+import { ToggleRow } from "../widgets/toggle_row.slint";
+import { Label, Body, Mono, Heading } from "../widgets/label.slint";
+
+export component SetupWindow inherits Window {
+    in property <SetupText> content;
+    in property <[SetupOption]> options;
+    callback toggle(int);
+    callback primary();
+    callback secondary();
+
+    title: "slahManager";
+    icon: @image-url("../assets/icon.png");
+    width: 600px;
+    height: 500px;
+    background: Theme.background;
+    default-font-family: Theme.ui-font;
+
+    VerticalLayout {
+        padding-left: 44px;
+        padding-right: 44px;
+        padding-top: 32px;
+        padding-bottom: 28px;
+
+        Label { text: "slahManager"; }
+        Rectangle { height: 14px; }
+        Heading { text: root.content.title; }
+        Rectangle { height: 8px; }
+        Body { text: root.content.subtitle; }
+        Rectangle { height: 22px; }
+
+        if root.options.length > 0: Rectangle {
+            height: 1px;
+            background: Theme.line;
+        }
+
+        for option[index] in root.options: ToggleRow {
+            title: option.title;
+            description: option.description;
+            checked: option.checked;
+            enabled: !root.content.busy;
+            toggled => { root.toggle(index); }
+        }
+
+        Rectangle { height: 14px; }
+        Mono {
+            text: root.content.status;
+            wrap: word-wrap;
+            color: root.content.problem ? Theme.warning : Theme.text-secondary;
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 10px;
+
+            if root.content.secondary != "": Button {
+                text: root.content.secondary;
+                enabled: !root.content.busy;
+                clicked => { root.secondary(); }
+            }
+
+            if root.content.primary != "": Button {
+                text: root.content.primary;
+                primary: true;
+                enabled: !root.content.busy;
+                clicked => { root.primary(); }
+            }
+        }
+    }
+}

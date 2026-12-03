@@ -12,6 +12,7 @@ use windows::core::HSTRING;
 
 const KEY_LENGTH: usize = 12;
 const POLL: Duration = Duration::from_millis(500);
+const CLOSE_ATTEMPTS: usize = 20;
 
 pub struct InstanceGuard {
     mutex: Option<HANDLE>,
@@ -42,17 +43,32 @@ impl InstanceGuard {
     }
 
     pub fn signal_existing(&self) {
-        let name = HSTRING::from(self.signal_name.as_str());
-        unsafe {
-            if let Ok(handle) = OpenEventW(EVENT_MODIFY_STATE, false, &name) {
-                let _ = SetEvent(handle);
-                let _ = CloseHandle(handle);
+        signal(&self.signal_name);
+    }
+
+    pub fn close_running() -> bool {
+        for attempt in 0..CLOSE_ATTEMPTS {
+            if Self::acquire().is_first() {
+                return true;
             }
+            if attempt == 0 {
+                signal(&quit_name());
+            }
+            std::thread::sleep(POLL);
         }
+        false
     }
 
     pub fn listen(&self, on_signal: impl Fn() + Send + 'static) {
-        let name = HSTRING::from(self.signal_name.as_str());
+        self.watch(&self.signal_name, on_signal);
+    }
+
+    pub fn listen_quit(&self, on_signal: impl Fn() + Send + 'static) {
+        self.watch(&quit_name(), on_signal);
+    }
+
+    fn watch(&self, event_name: &str, on_signal: impl Fn() + Send + 'static) {
+        let name = HSTRING::from(event_name);
         let Ok(event) = (unsafe { CreateEventW(None, false, false, &name) }) else {
             return;
         };
@@ -80,6 +96,20 @@ impl Drop for InstanceGuard {
             unsafe {
                 let _ = CloseHandle(handle);
             }
+        }
+    }
+}
+
+fn quit_name() -> String {
+    format!("Local\\slahManager.{}.quit", key())
+}
+
+fn signal(event_name: &str) {
+    let name = HSTRING::from(event_name);
+    unsafe {
+        if let Ok(handle) = OpenEventW(EVENT_MODIFY_STATE, false, &name) {
+            let _ = SetEvent(handle);
+            let _ = CloseHandle(handle);
         }
     }
 }

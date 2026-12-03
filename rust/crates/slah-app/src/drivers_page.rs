@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 
@@ -15,6 +15,8 @@ use crate::{AppWindow, DriverStrings, UpdateList, UpdateRow, format, system};
 const NVIDIA_DRIVERS: &str = "https://www.nvidia.com/en-us/software/nvidia-app/";
 const AMD_DRIVERS: &str = "https://www.amd.com/en/support/download/drivers.html";
 const INTEL_DRIVERS: &str = "https://www.intel.com/content/www/us/en/support/detect.html";
+const SYSTEM_PAGE: i32 = 3;
+const DRIVERS_TAB: i32 = 1;
 const KINDS: [UpdateKind; 2] = [UpdateKind::Drivers, UpdateKind::Software];
 
 #[derive(Default)]
@@ -44,6 +46,7 @@ struct Flags {
 thread_local! {
     static FLAGS: RefCell<Flags> = RefCell::new(Flags::default());
     static WORKER: WindowsUpdateWorker = WindowsUpdateWorker::start();
+    static AUTOMATIC: Cell<bool> = const { Cell::new(false) };
 }
 
 pub fn found_count() -> usize {
@@ -91,8 +94,34 @@ pub fn bind(ui: &AppWindow, context: &Rc<AppContext>) {
         if let Some(ui) = weak.upgrade() {
             render(&ui, &changed_context);
             system::render(&ui, &changed_context);
+            continue_automatic(&ui, &changed_context);
         }
     });
+
+    let weak = ui.as_weak();
+    let automatic_context = context.clone();
+    ui.on_install_drivers_now(move || {
+        if let Some(ui) = weak.upgrade() {
+            ui.set_current_page(SYSTEM_PAGE);
+            ui.set_system_tab(DRIVERS_TAB);
+            AUTOMATIC.set(true);
+            search(&weak, &automatic_context, 0);
+        }
+    });
+}
+
+fn continue_automatic(ui: &AppWindow, context: &AppContext) {
+    if !AUTOMATIC.get() {
+        return;
+    }
+    let (busy, found) = FLAGS.with_borrow(|flags| (flags.lists[0].busy, !flags.lists[0].items.is_empty()));
+    if busy {
+        return;
+    }
+    AUTOMATIC.set(false);
+    if found {
+        install(&ui.as_weak(), context, 0);
+    }
 }
 
 pub fn render(ui: &AppWindow, context: &AppContext) {

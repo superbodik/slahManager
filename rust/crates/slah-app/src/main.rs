@@ -5,31 +5,43 @@ mod context;
 mod drivers_page;
 mod format;
 mod frame;
+mod launch;
 mod network_page;
+mod option_rows;
 mod optimization;
 mod overview;
 mod presets;
 mod refresh;
 mod settings_page;
+mod setup;
 mod shared;
 mod strings;
 mod system;
 mod telemetry;
 mod thermal_page;
 mod tray;
+mod tweak_batch;
 mod tweak_checks;
 mod updates_page;
+mod welcome;
 
 slint::include_modules!();
 
 use std::rc::Rc;
 
 use context::AppContext;
+use launch::Launch;
+use slah_windows::installer;
 use slah_windows::instance::InstanceGuard;
-use slah_windows::startup::TRAY_ARGUMENT;
 use slint::ComponentHandle;
 
 fn main() -> Result<(), slint::PlatformError> {
+    let (hidden, first_run) = match Launch::detect() {
+        Launch::Install => return setup::run_install(),
+        Launch::Uninstall => return setup::run_uninstall(),
+        Launch::App { hidden, first_run } => (hidden, first_run),
+    };
+
     let instance = InstanceGuard::acquire();
     if !instance.is_first() {
         instance.signal_existing();
@@ -37,7 +49,7 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     slah_core::updates::cleanup_previous();
-    let start_hidden = std::env::args().any(|argument| argument.eq_ignore_ascii_case(TRAY_ARGUMENT));
+    installer::refresh_version(env!("CARGO_PKG_VERSION"));
     let context = Rc::new(AppContext::create());
     let ui = AppWindow::new()?;
     let tray_icon = Rc::new(AppTray::new()?);
@@ -63,10 +75,17 @@ fn main() -> Result<(), slint::PlatformError> {
         let _ = weak.upgrade_in_event_loop(|ui| tray::restore(&ui.as_weak()));
     });
 
+    instance.listen_quit(|| {
+        let _ = slint::invoke_from_event_loop(|| {
+            let _ = slint::quit_event_loop();
+        });
+    });
+
     tray_icon.show()?;
-    if !start_hidden {
+    let welcome_window = if first_run { Some(welcome::open(&ui, &tray_icon, &context)?) } else { None };
+    if welcome_window.is_none() && !hidden {
         ui.show()?;
-        frame::darken(&ui);
+        frame::darken(ui.window());
     }
 
     let result = slint::run_event_loop_until_quit();

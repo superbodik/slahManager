@@ -119,7 +119,7 @@ fn redraw(ui: &Weak<AppWindow>, context: &AppContext) {
     }
 }
 
-fn load_startup(ui: Weak<AppWindow>) {
+pub fn load_startup(ui: Weak<AppWindow>) {
     std::thread::spawn(move || {
         let enabled = startup::is_enabled();
         let _ = ui.upgrade_in_event_loop(move |ui| {

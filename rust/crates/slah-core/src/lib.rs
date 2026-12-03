@@ -12,4 +12,5 @@ pub mod telemetry;
 pub mod thermal;
 pub mod tweaks;
 pub mod updates;
+pub mod welcome;
 pub mod winupdate;

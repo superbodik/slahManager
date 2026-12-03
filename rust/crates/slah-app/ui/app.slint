@@ -12,8 +12,11 @@ import { UpdateStrings } from "update_strings.slint";
 import { DriverStrings } from "driver_strings.slint";
 import { ThermalStrings } from "thermal_strings.slint";
 import { NetworkStrings } from "network_strings.slint";
+import { SetupWindow } from "setup/setup_window.slint";
+import { WelcomeWindow } from "welcome/welcome_window.slint";
+import { SetupOption, SetupText, WelcomeText } from "models.slint";
 
-export { Strings, SettingsStrings, UpdateStrings, DriverStrings, ThermalStrings, NetworkStrings, PingState, RouteState, RegionRow, HopRow, ThermalState, ProfileOption, UpdateList, UpdateRow, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
+export { SetupWindow, WelcomeWindow, SetupOption, SetupText, WelcomeText, Strings, SettingsStrings, UpdateStrings, DriverStrings, ThermalStrings, NetworkStrings, PingState, RouteState, RegionRow, HopRow, ThermalState, ProfileOption, UpdateList, UpdateRow, UpdatesState, AppTray, BoostOption, MetricSet, PresetCard, SettingsState, SpecRow, StatusInfo, TabItem, TweakRow }
 
 export component AppWindow inherits Window {
     in property <string> version;
@@ -91,6 +94,7 @@ export component AppWindow inherits Window {
     callback check-route();
     callback network-changed();
     callback boost-fix();
+    callback install-drivers-now();
     callback boost-toggle-option(int);
     callback boost-add-game(string);
     callback boost-remove-game(string);

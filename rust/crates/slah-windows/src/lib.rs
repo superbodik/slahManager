@@ -1,7 +1,9 @@
+pub mod account;
 pub mod acer;
 pub mod boost;
 pub mod elevation;
 pub mod hardware;
+pub mod installer;
 pub mod instance;
 mod journal;
 pub mod local_time;

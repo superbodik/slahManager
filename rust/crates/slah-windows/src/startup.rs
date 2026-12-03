@@ -21,7 +21,7 @@ pub fn is_enabled() -> bool {
 }
 
 pub fn set_enabled(enabled: bool) -> Result<(), String> {
-    let script = if enabled { register_script()? } else { unregister_script() };
+    let script = if enabled { register_script(&current_path()?) } else { unregister_script() };
     match powershell::run(&script) {
         Ok(_) => {
             log::info(if enabled { "Startup task registered" } else { "Startup task removed" });
@@ -34,9 +34,16 @@ pub fn set_enabled(enabled: bool) -> Result<(), String> {
     }
 }
 
-fn register_script() -> Result<String, String> {
-    let path = std::env::current_exe().map_err(|error| error.to_string())?;
-    Ok(format!(
+pub fn register(path: &std::path::Path) -> Result<(), String> {
+    powershell::run(&register_script(path)).map(|_| ())
+}
+
+fn current_path() -> Result<std::path::PathBuf, String> {
+    std::env::current_exe().map_err(|error| error.to_string())
+}
+
+fn register_script(path: &std::path::Path) -> String {
+    format!(
         "$action = New-ScheduledTaskAction -Execute {path} -Argument {argument}; \
          $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name; \
          $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user; \
@@ -46,7 +53,7 @@ fn register_script() -> Result<String, String> {
         path = powershell::quote(&path.to_string_lossy()),
         argument = powershell::quote(TRAY_ARGUMENT),
         name = powershell::quote(TASK_NAME),
-    ))
+    )
 }
 
 fn unregister_script() -> String {
