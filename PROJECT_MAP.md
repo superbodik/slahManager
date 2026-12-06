@@ -220,12 +220,15 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `README.md` | Run order. |
 | `Get-Iso.ps1` | Downloads the official Windows 11 Pro ISO through Fido. |
 | `Export-Drivers.ps1` | Exports this PC's third-party drivers, skipping VPN adapters. |
-| `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, telemetry tasks, legacy components, applies offline registry settings, adds drivers and slahManager, writes the answer file, packs the ISO with Microsoft's oscdimg. |
+| `Build-SlahOS.ps1` | Builds `slahOS-Gaming.iso` or `slahOS-Core.iso`: removes apps, telemetry tasks, legacy components, applies offline registry settings, adds drivers and the Rust slahManager build, writes the answer file, packs the ISO with Microsoft's oscdimg. |
 | `New-TestVm.ps1` | Creates a Hyper-V generation 2 VM with TPM and Secure Boot to test an ISO. |
 | `New-SlahUsb.ps1` | Installs Ventoy on a USB drive and copies the ISOs with menu names. |
 | `Read-AcerFirmware.ps1` | Read-only dump of the Acer BIOS configuration and NitroSense WMI interfaces, for building the BIOS tab. |
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
+| `lists/registry-ram.txt` | Memory saving profile applied to both variants: prefetch off, background services disabled, web search off. Skipped with `-NoRamProfile`. |
+| `lists/registry-vbs.txt` | Turns off virtualization based security and memory integrity. Applied with the RAM profile unless `-KeepVbs`. |
+| `Measure-Ram.ps1` | Copied to `C:\slahOS` in the image. Waits, then writes a memory report (used memory, caches, kernel pools, VBS state, top processes, service hosts, startup entries). |
 | `lists/tasks-common.txt` | Telemetry scheduled tasks deleted from the image. |
 | `lists/capabilities-common.txt` | Name prefixes of legacy Windows capabilities removed when installed (IE mode, WMP legacy, Math Recognizer, PowerShell ISE, WordPad, Steps Recorder, Fax and Scan). |
 | `lists/features-common.txt` | Optional features disabled with their payload removed (Recall, PowerShell 2.0, Work Folders). |

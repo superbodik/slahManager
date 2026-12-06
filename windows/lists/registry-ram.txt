@@ -1,0 +1,26 @@
+SYSTEM|ControlSet001\Control\Session Manager\Memory Management\PrefetchParameters|EnablePrefetcher|REG_DWORD|0
+SYSTEM|ControlSet001\Control\Session Manager\Memory Management\PrefetchParameters|EnableSuperfetch|REG_DWORD|0
+SYSTEM|ControlSet001\Services\SysMain|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WSearch|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\MapsBroker|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\lfsvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\RetailDemo|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\RemoteRegistry|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WpcMonSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\PhoneSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\TrkWks|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WerSvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\DPS|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WdiServiceHost|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\WdiSystemHost|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\diagsvc|Start|REG_DWORD|4
+SYSTEM|ControlSet001\Services\DoSvc|Start|REG_DWORD|3
+SYSTEM|ControlSet001\Services\CDPSvc|Start|REG_DWORD|4
+SOFTWARE|Policies\Microsoft\Windows\Windows Search|AllowCortana|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\Windows Search|AllowSearchToUseLocation|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\Windows Search|ConnectedSearchUseWeb|REG_DWORD|0
+SOFTWARE|Policies\Microsoft\Windows\Windows Search|DisableWebSearch|REG_DWORD|1
+SOFTWARE|Policies\Microsoft\Windows\Windows Feeds|EnableFeeds|REG_DWORD|0
+DEFAULT|Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|REG_DWORD|1
+DEFAULT|Software\Microsoft\Windows\CurrentVersion\Search|BingSearchEnabled|REG_DWORD|0
+DEFAULT|Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|0

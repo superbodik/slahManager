@@ -1,0 +1,5 @@
+SYSTEM|ControlSet001\Control\DeviceGuard|EnableVirtualizationBasedSecurity|REG_DWORD|0
+SYSTEM|ControlSet001\Control\DeviceGuard|RequirePlatformSecurityFeatures|REG_DWORD|0
+SYSTEM|ControlSet001\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity|Enabled|REG_DWORD|0
+SYSTEM|ControlSet001\Control\DeviceGuard\Scenarios\CredentialGuard|Enabled|REG_DWORD|0
+SYSTEM|ControlSet001\Control\Lsa|LsaCfgFlags|REG_DWORD|0

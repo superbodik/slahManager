@@ -5,8 +5,10 @@ param(
     [string]$WorkRoot = 'D:\slahOS\work',
     [string]$OutputRoot = 'D:\slahOS\out',
     [string]$DriversPath = 'D:\slahOS\drivers',
-    [string]$AppPath = (Join-Path $PSScriptRoot '..\release\SlahManager.exe'),
-    [switch]$BypassRequirements
+    [string]$AppPath = (Join-Path $PSScriptRoot '..\rust\target\release\SlahManager.exe'),
+    [switch]$BypassRequirements,
+    [switch]$NoRamProfile,
+    [switch]$KeepVbs
 )
 
 $ErrorActionPreference = 'Stop'
@@ -296,6 +298,10 @@ try {
     try {
         Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-common.txt')
         if ($Variant -eq 'Core') { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-core.txt') }
+        if (-not $NoRamProfile) {
+            Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-ram.txt')
+            if (-not $KeepVbs) { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-vbs.txt') }
+        }
         Invoke-Quiet reg.exe @('delete', "${hivePrefix}DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run", '/v', 'OneDriveSetup', '/f') | Out-Null
         if ($BypassRequirements) {
             foreach ($check in 'BypassTPMCheck', 'BypassSecureBootCheck', 'BypassRAMCheck', 'BypassCPUCheck', 'BypassStorageCheck') {
@@ -319,6 +325,9 @@ try {
     $appFolder = "$mount\Program Files\slahManager"
     New-Item -ItemType Directory -Force $appFolder | Out-Null
     Copy-Item $AppPath (Join-Path $appFolder 'SlahManager.exe') -Force
+    $toolsFolder = "$mount\slahOS"
+    New-Item -ItemType Directory -Force $toolsFolder | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'Measure-Ram.ps1') $toolsFolder -Force
     $shell = New-Object -ComObject WScript.Shell
     foreach ($folder in "$mount\Users\Public\Desktop", "$mount\ProgramData\Microsoft\Windows\Start Menu\Programs") {
         New-Item -ItemType Directory -Force $folder | Out-Null
