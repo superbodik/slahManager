@@ -227,6 +227,8 @@ Scripts that build a debloated Windows 11 image from the official ISO and a mult
 | `lists/apps-*.txt` | Provisioned app name prefixes removed per variant. |
 | `lists/registry-*.txt` | Offline registry values as `HIVE|path|name|type|data`. |
 | `lists/registry-ram.txt` | Memory saving profile applied to both variants: prefetch off, background services disabled, web search off. Skipped with `-NoRamProfile`. |
+| `lists/install-apps.txt` | Applications installed silently at first logon, as `name|download url|required signer|installer arguments`. The build downloads each installer, checks its Authenticode signer and puts it in `C:\slahOS\apps` with a generated `Install-Apps.cmd`. |
+| `lists/registry-firefox.txt` | Firefox policies (no telemetry, studies, Pocket, onboarding or default browser prompts). |
 | `lists/registry-vbs.txt` | Turns off virtualization based security and memory integrity. Applied with the RAM profile unless `-KeepVbs`. |
 | `Measure-Ram.ps1` | Copied to `C:\slahOS` in the image. Waits, then writes a memory report (used memory, caches, kernel pools, VBS state, top processes, service hosts, startup entries). |
 | `lists/tasks-common.txt` | Telemetry scheduled tasks deleted from the image. |

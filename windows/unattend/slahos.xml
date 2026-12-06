@@ -78,6 +78,11 @@
           <CommandLine>cmd /c start "" "C:\Program Files\slahManager\SlahManager.exe" --first-run</CommandLine>
           <Description>slahManager welcome</Description>
         </SynchronousCommand>
+        <SynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <CommandLine>cmd /c start "" /min "C:\slahOS\Install-Apps.cmd"</CommandLine>
+          <Description>Preinstalled applications</Description>
+        </SynchronousCommand>
       </FirstLogonCommands>
     </component>
   </settings>

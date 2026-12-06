@@ -1,0 +1,1 @@
+Firefox|https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=ru|Mozilla Corporation|/S /PreventRebootRequired=true /MaintenanceService=false /TaskbarShortcut=false /DesktopShortcut=true /StartMenuShortcut=true

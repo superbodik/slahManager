@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('Gaming', 'Core')]
     [string]$Variant = 'Gaming',
     [string]$IsoPath = 'D:\slahOS\iso\Win11_ru-RU_x64.iso',
@@ -216,6 +216,27 @@ function Get-Oscdimg {
     return $local
 }
 
+function Get-AppInstaller([string]$name, [string]$url, [string]$signer) {
+    $folder = Join-Path $tools 'apps'
+    New-Item -ItemType Directory -Force $folder | Out-Null
+    $file = Join-Path $folder "$name.exe"
+    Write-Host "  downloading $name"
+    Invoke-WebRequest -UseBasicParsing $url -OutFile $file
+    $signature = Get-AuthenticodeSignature $file
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch [regex]::Escape($signer)) {
+        Remove-Item $file -Force
+        throw "The $name installer is not signed by $signer, aborting."
+    }
+    return $file
+}
+
+function Get-AppList {
+    Get-Content (Join-Path $PSScriptRoot 'lists\install-apps.txt') | Where-Object { $_.Trim() } | ForEach-Object {
+        $name, $url, $signer, $arguments = $_.Split('|')
+        [pscustomobject]@{ Name = $name; Url = $url; Signer = $signer; Arguments = $arguments }
+    }
+}
+
 function Clear-Mount {
     if (Get-WindowsImage -Mounted | Where-Object { $_.Path -eq $mount }) {
         Dismount-WindowsImage -Path $mount -Discard | Out-Null
@@ -231,6 +252,9 @@ try {
         New-Item -ItemType Directory -Force $folder | Out-Null
     }
     if (Test-Path $wim) { Remove-Item $wim -Force }
+
+    Write-Step 'Downloading applications'
+    foreach ($app in Get-AppList) { Get-AppInstaller $app.Name $app.Url $app.Signer | Out-Null }
 
     Write-Step 'Copying installation media from the official ISO'
     $image = Mount-DiskImage -ImagePath (Resolve-Path $IsoPath) -PassThru
@@ -298,6 +322,7 @@ try {
     try {
         Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-common.txt')
         if ($Variant -eq 'Core') { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-core.txt') }
+        Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-firefox.txt')
         if (-not $NoRamProfile) {
             Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-ram.txt')
             if (-not $KeepVbs) { Set-HiveValues (Join-Path $PSScriptRoot 'lists\registry-vbs.txt') }
@@ -337,6 +362,17 @@ try {
         $link.IconLocation = 'C:\Program Files\slahManager\SlahManager.exe,0'
         $link.Save()
     }
+
+    Write-Step 'Adding applications'
+    $appsFolder = Join-Path $toolsFolder 'apps'
+    New-Item -ItemType Directory -Force $appsFolder | Out-Null
+    $installScript = @('@echo off')
+    foreach ($app in Get-AppList) {
+        Copy-Item (Join-Path (Join-Path $tools 'apps') "$($app.Name).exe") (Join-Path $appsFolder "$($app.Name).exe") -Force
+        $installScript += "start `"`" /wait `"C:\slahOS\apps\$($app.Name).exe`" $($app.Arguments)"
+    }
+    $installScript += 'rd /s /q "C:\slahOS\apps"'
+    Set-Content (Join-Path $toolsFolder 'Install-Apps.cmd') $installScript -Encoding ASCII
 
     if ($Variant -eq 'Core') {
         Write-Step 'Core: removing the recovery environment'

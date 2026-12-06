@@ -1,0 +1,9 @@
+SOFTWARE|Policies\Mozilla\Firefox|DisableTelemetry|REG_DWORD|1
+SOFTWARE|Policies\Mozilla\Firefox|DisableFirefoxStudies|REG_DWORD|1
+SOFTWARE|Policies\Mozilla\Firefox|DisablePocket|REG_DWORD|1
+SOFTWARE|Policies\Mozilla\Firefox|DontCheckDefaultBrowser|REG_DWORD|1
+SOFTWARE|Policies\Mozilla\Firefox\UserMessaging|SkipOnboarding|REG_DWORD|1
+SOFTWARE|Policies\Mozilla\Firefox\UserMessaging|WhatsNew|REG_DWORD|0
+SOFTWARE|Policies\Mozilla\Firefox\UserMessaging|ExtensionRecommendations|REG_DWORD|0
+SOFTWARE|Policies\Mozilla\Firefox\UserMessaging|FeatureRecommendations|REG_DWORD|0
+SOFTWARE|Policies\Mozilla\Firefox\UserMessaging|MoreFromMozilla|REG_DWORD|0

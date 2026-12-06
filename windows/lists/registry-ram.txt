@@ -20,7 +20,6 @@ SOFTWARE|Policies\Microsoft\Windows\Windows Search|AllowCortana|REG_DWORD|0
 SOFTWARE|Policies\Microsoft\Windows\Windows Search|AllowSearchToUseLocation|REG_DWORD|0
 SOFTWARE|Policies\Microsoft\Windows\Windows Search|ConnectedSearchUseWeb|REG_DWORD|0
 SOFTWARE|Policies\Microsoft\Windows\Windows Search|DisableWebSearch|REG_DWORD|1
-SOFTWARE|Policies\Microsoft\Windows\Windows Feeds|EnableFeeds|REG_DWORD|0
 DEFAULT|Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|REG_DWORD|1
 DEFAULT|Software\Microsoft\Windows\CurrentVersion\Search|BingSearchEnabled|REG_DWORD|0
 DEFAULT|Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|0
