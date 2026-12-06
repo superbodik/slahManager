@@ -7,7 +7,8 @@ param(
     [int]$MaximumMemoryGB = 6,
     [int]$Processors = 4,
     [int]$DiskGB = 64,
-    [switch]$Replace
+    [switch]$Replace,
+    [switch]$FixedMemory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,7 +36,12 @@ if (Test-Path $vhd) { Remove-Item $vhd -Force }
 
 New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -NewVHDPath $vhd -NewVHDSizeBytes ($DiskGB * 1GB) -SwitchName 'Default Switch' | Out-Null
 Set-VMProcessor -VMName $Name -Count $Processors
-Set-VMMemory -VMName $Name -DynamicMemoryEnabled $true -StartupBytes ($MemoryGB * 1GB) -MinimumBytes 2GB -MaximumBytes ([math]::Max($MemoryGB, $MaximumMemoryGB) * 1GB)
+if ($FixedMemory) {
+    Set-VMMemory -VMName $Name -DynamicMemoryEnabled $false -StartupBytes ($MemoryGB * 1GB)
+}
+else {
+    Set-VMMemory -VMName $Name -DynamicMemoryEnabled $true -StartupBytes ($MemoryGB * 1GB) -MinimumBytes 2GB -MaximumBytes ([math]::Max($MemoryGB, $MaximumMemoryGB) * 1GB)
+}
 Set-VM -Name $Name -AutomaticCheckpointsEnabled $false
 Set-VMKeyProtector -VMName $Name -NewLocalKeyProtector
 Enable-VMTPM -VMName $Name
